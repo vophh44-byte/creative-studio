@@ -11,7 +11,7 @@
 ## Current video export behavior
 - First use downloads the single-thread FFmpeg WebAssembly core from jsDelivr (about 30 MB)
 - Selected clip is re-encoded to H.264/AAC MP4 in the browser
-- Source file limit is currently 500 MB to reduce browser memory risk
+- Source file limit is currently 150 MB to reduce browser memory risk
 - Large exports can be slow and use substantial memory, CPU and battery
 - Output is generated locally as a browser download
 
