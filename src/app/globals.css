@@ -253,3 +253,33 @@
  .editor-category-nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px}
  .editor-category-nav button{min-height:61px}
 }
+
+/* Desktop / large-screen editor: tool rail | live canvas | active inspector */
+@media(min-width:1100px){
+ .workspace-content{max-width:none!important;width:100%!important;padding:18px 22px!important}
+ .workspace-heading{display:none!important}
+ .photo-pro-layout{display:grid!important;grid-template-columns:250px minmax(420px,1fr) 310px!important;grid-template-areas:"tools canvas inspector"!important;gap:14px!important;align-items:stretch!important;min-height:calc(100vh - 150px)!important;overflow:visible!important}
+ .photo-pro-main{grid-area:canvas!important;min-width:0!important;display:flex!important;flex-direction:column!important;gap:12px!important}
+ .photo-pro-panel{display:contents!important}
+ .editor-category-nav{grid-area:tools!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;align-content:start!important;gap:9px!important;padding:14px!important;border:1px solid #303444!important;border-radius:18px!important;background:#111521!important;position:static!important}
+ .editor-category-nav:before{content:"EDITING TOOLS";grid-column:1/-1;color:#aaa6b9;font-size:11px;font-weight:700;letter-spacing:1.5px;padding:2px 0 8px}
+ .editor-category-nav button{min-width:0!important;min-height:88px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:8px!important;border:1px solid #292e3d!important;border-radius:14px!important;background:linear-gradient(145deg,#1b1f2c,#151822)!important;color:#c29aff!important;font-size:12px!important}
+ .editor-category-nav button svg{width:25px!important;height:25px!important}
+ .editor-category-nav button span{font-size:11px!important;color:#f5f2fb!important}
+ .editor-category-nav button.active{background:linear-gradient(145deg,#48258a,#282044)!important;border-color:#a36aff!important;box-shadow:0 0 0 1px #9a5cff44!important}
+ .photo-pro-panel .photo-pro-section{grid-area:inspector!important;display:none!important;align-self:start!important;max-height:calc(100vh - 170px)!important;overflow:auto!important;margin:0!important;padding:17px!important;border:1px solid #303444!important;border-radius:18px!important;background:#111521!important}
+ .photo-pro-panel .photo-pro-section.mobile-active{display:block!important}
+ .photo-pro-panel .privacy-note{grid-area:inspector!important;display:block!important;align-self:end!important;margin-top:10px!important}
+ .photo-pro-toolbar{position:static!important;flex-wrap:wrap!important}
+ .photo-pro-stage{height:clamp(420px,calc(100vh - 290px),760px)!important;min-height:420px!important;max-height:none!important;display:flex!important;align-items:center!important;justify-content:center!important;border-radius:18px!important}
+ .photo-pro-canvas{max-width:100%!important;max-height:100%!important;object-fit:contain!important}
+ .crop-interaction-frame{max-width:100%!important;max-height:100%!important}
+ .photo-pro-bottom{flex:0 0 auto}
+ .photo-pro-panel .pro-section-title{font-size:16px!important;margin-bottom:18px!important}
+ .photo-pro-panel .pro-field{margin-bottom:15px!important}
+}
+@media(min-width:1100px) and (max-width:1350px){
+ .photo-pro-layout{grid-template-columns:210px minmax(350px,1fr) 280px!important;gap:10px!important}
+ .editor-category-nav{gap:7px!important;padding:10px!important}
+ .editor-category-nav button{min-height:78px!important}
+}
