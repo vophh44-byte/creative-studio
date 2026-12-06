@@ -15,6 +15,10 @@ export async function saveCloudProject(input: {
 
   let mediaPath: string | null = null;
   if (input.media) {
+    const maxUploadBytes = 50 * 1024 * 1024;
+    if (input.media.size > maxUploadBytes) {
+      throw new Error("This file is larger than the 50 MB cloud backup limit. Save it locally or choose a smaller image.");
+    }
     const extension = input.media.type.split("/")[1]?.replace(/[^a-z0-9]/gi, "") || "bin";
     mediaPath = `${user.id}/${input.id || crypto.randomUUID()}/media.${extension}`;
     const { error: uploadError } = await supabase.storage
