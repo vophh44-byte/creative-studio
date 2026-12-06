@@ -48,7 +48,7 @@ export default function PhotoEditor(){
   if(settings.filter==="warm")filter+=" sepia(.22) saturate(1.15)";
   ctx.filter=filter;
   const drawW=img.naturalWidth*zoom,drawH=img.naturalHeight*zoom;
-  ctx.drawImage(img,-drawW/2,-drawH/2);
+  ctx.drawImage(img,-drawW/2,-drawH/2,drawW,drawH);
   ctx.restore();
   if(settings.warmth!==0){ctx.save();ctx.globalAlpha=Math.abs(settings.warmth)/250;ctx.globalCompositeOperation="soft-light";ctx.fillStyle=settings.warmth>0?"#ff9d42":"#579ee8";ctx.fillRect(0,0,w,h);ctx.restore();}
   if(settings.vignette>0){const g=ctx.createRadialGradient(w/2,h/2,Math.min(w,h)*.18,w/2,h/2,Math.max(w,h)*.72);g.addColorStop(0,"#00000000");g.addColorStop(1,"rgba(0,0,0,"+(settings.vignette/100*.78)+")");ctx.fillStyle=g;ctx.fillRect(0,0,w,h);}
