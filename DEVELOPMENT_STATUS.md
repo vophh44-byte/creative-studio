@@ -27,3 +27,11 @@ Current media workflows are client-side. No media upload endpoint or cloud stora
 
 ## Validation
 GitHub Actions run #11 completed successfully, including npm install, ESLint and the Next.js production build. Run #14 is validating the new local photo-project feature; confirm its result before treating that feature as build-verified. Real-browser editor and export tests have not yet been performed.
+
+
+## December 2026 improvement pass
+- Added full-resolution HD PNG and high-quality JPG photo exports, high-quality canvas smoothing, clearer broken-image handling, and a 40-megapixel safety limit.
+- Added selectable fast 720p, Full HD 1080p, and original-resolution video export profiles. The single-thread browser encoder remains CPU-intensive; 720p is recommended for older devices.
+- Added a separate IndexedDB-backed local audio project library to save, reopen, and delete audio sessions on this device.
+- Improved responsive editor controls and visible keyboard focus states.
+- These changes are committed; GitHub Actions validation and Pages deployment are pending. Manual browser/device QA is still required.
