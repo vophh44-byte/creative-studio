@@ -1,37 +1,44 @@
 # Development status
 
-## Implemented in source
-- Responsive Creative Studio dashboard and navigation
-- Photo Studio: local image selection, brightness, contrast, saturation, rotation, reset, PNG export, and save/reopen/delete photo projects in browser IndexedDB
-- Video Studio: local preview, playback, in/out selection and browser-side MP4 re-encoding/export using FFmpeg WebAssembly
-- Audio Studio: local decoding, waveform preview, playback, volume, trim selection and WAV export
-- Voice Studio: microphone recording, pause/resume, preview and local download
-- Local-first media handling; media is not uploaded to an app server
-- Photo project library stored only in the current browser/device using IndexedDB
+## Current application
 
-## Current video export behavior
-- First use downloads the single-thread FFmpeg WebAssembly core from jsDelivr (about 30 MB)
-- Selected clip is re-encoded to H.264/AAC MP4 in the browser
-- Source file limit is currently 150 MB to reduce browser memory risk
-- Large exports can be slow and use substantial memory, CPU and battery
-- Output is generated locally as a browser download
+- Separate landing page and dedicated Photo, Video, Audio and Voice workspaces.
+- Responsive browser-first interface with local media processing.
+- Photo Studio: adjustments, crop presets, filters, drawing, text overlays, undo/redo, PNG/JPG export, IndexedDB save/reopen/delete, and optional Supabase cloud backup.
+- Video Studio: local preview, in/out selection and browser-side MP4 export using single-thread FFmpeg WebAssembly.
+- Audio Studio: local preview, volume, trim, WAV export and IndexedDB save/reopen/delete.
+- Voice Studio: microphone recording, pause/resume, playback and WebM download.
+- Supabase email/password authentication, private project table and private media bucket are configured.
 
-## Not yet implemented
-- Advanced timeline editing, transitions, captions and filters
-- Advanced audio effects (EQ, compression, denoise, transcription)
-- User authentication, private cloud project storage, cross-device sync and database integration
-- Production deployment, automated browser tests and security audit
+## Cloud integration status
 
-## Privacy
-Current media workflows are client-side. No media upload endpoint or cloud storage is configured. The FFmpeg core is downloaded from jsDelivr, but user video files are not sent there. This is a development build, not a security-audited production service.
+- Connected Supabase project: `qcvxfpyquuxopefkvpmh`.
+- Browser client uses the project's publishable key only. No service-role key is included in the app.
+- `creative_projects` has Row Level Security policies scoped to the authenticated owner.
+- `creative-media` is a private bucket with owner-folder storage policies and a 50 MB per-file limit.
+- Photo Studio can upload a project backup after the user signs in.
+- Video, Audio and Voice cloud backup are not implemented.
+- A cloud project library/restore interface is not implemented.
+- Sign-up/sign-in and upload flows still require end-to-end testing with a real account.
 
-## Validation
-GitHub Actions run #11 completed successfully, including npm install, ESLint and the Next.js production build. Run #14 is validating the new local photo-project feature; confirm its result before treating that feature as build-verified. Real-browser editor and export tests have not yet been performed.
+## Performance and safety
 
+- Photo imports are limited to 40 megapixels; the editing preview canvas is capped to reduce memory pressure. Export code should be checked separately to ensure full-resolution output.
+- Video source files are limited to 150 MB. FFmpeg WebAssembly encoding can be CPU- and memory-intensive; 720p is the recommended profile for older devices.
+- Audio imports are limited to 100 MB.
+- Local media processing does not imply that a project is cloud-backed. Cloud upload is an explicit action.
 
-## December 2026 improvement pass
-- Added full-resolution HD PNG and high-quality JPG photo exports, high-quality canvas smoothing, clearer broken-image handling, and a 40-megapixel safety limit.
-- Added selectable fast 720p, Full HD 1080p, and original-resolution video export profiles. The single-thread browser encoder remains CPU-intensive; 720p is recommended for older devices.
-- Added a separate IndexedDB-backed local audio project library to save, reopen, and delete audio sessions on this device.
-- Improved responsive editor controls and visible keyboard focus states.
-- These changes are committed; GitHub Actions validation and Pages deployment are pending. Manual browser/device QA is still required.
+## Deployment and validation
+
+- Static export is configured for GitHub Pages, with `/creative-studio` as the deployment base path.
+- GitHub Actions validation and Pages deployment for commit `579bfd6ffdf46991040b22a1ee45305249dbd379` completed successfully.
+- Production deployment URL: https://vophh44-byte.github.io/creative-studio/
+- Successful CI/build checks do not replace real-browser tests. Verify authentication, uploads, export behavior, memory use and responsive layouts on actual devices before calling the app production-ready.
+
+## Next engineering priorities
+
+1. Verify and improve Supabase account session handling and cloud project management.
+2. Add safe cloud project listing and restore without changing the local-first behavior.
+3. Test Photo Studio export resolution and cloud-upload size handling.
+4. Add cloud backup to Video, Audio and Voice only after their project data formats are stable.
+5. Continue removing genuinely unused code/dependencies only after checking references and confirming the build.
