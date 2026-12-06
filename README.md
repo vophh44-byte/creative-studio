@@ -1,53 +1,33 @@
 # Creative Studio
 
-A premium, browser-first creative workspace for photo, video, audio and voice editing.
+Premium, browser-first creative workspace for photo, video, audio and voice.
 
-**Brand promise:** Create without limits. One studio. Every creative tool.
-
-## Features currently in the codebase
-
-- Responsive dashboard with navigation to each workspace.
-- **Photo Studio** — local image selection, brightness, contrast, saturation, rotation, reset and PNG export.
-- **Video Studio** — local preview, playback controls, mute, seeking and clip-range review. Trimmed-video encoding/export is not implemented yet.
-- **Audio Studio** — local audio decoding, waveform preview, playback, volume, trim selection and WAV export.
-- **Voice Studio** — microphone recording, pause/resume, playback preview and local download.
-- **Local-first media processing** — selected media is not uploaded to a server in this version.
+## Implemented workspaces
+- **Photo Studio:** choose a local image, adjust brightness/contrast/saturation, rotate, reset and export PNG.
+- **Video Studio:** local video preview, playback and in/out range selection. Re-encoded trimmed export is not yet implemented.
+- **Audio Studio:** local audio preview, volume, in/out trimming and WAV export.
+- **Voice Studio:** microphone recording with pause/resume, playback and WebM download.
+- Responsive charcoal, champagne-gold and warm-white dashboard design.
 
 ## Run locally
-
-Requires Node.js 20.9 or newer.
-
+Requires Node.js 20.9+.
 ```bash
 npm install
 npm run dev
 ```
-
 Open http://localhost:3000.
 
-## Routes
-
-- `/` — Creative Studio dashboard
-- `/photo-editor` — image editing
-- `/video-editor` — video preview and clip-range review
-- `/audio-studio` — waveform, trim and WAV export
-- `/voice-studio` — microphone recording
-
-## Privacy and account infrastructure
-
-No authentication, database or cloud media storage is connected yet. Media stays in the browser during the current editing session. A dedicated Supabase project must be created before adding user accounts or cloud projects. Do not reuse unrelated Supabase projects or credentials. Any future exposed tables and Storage buckets must enforce per-user ownership with Row Level Security and Storage policies. Never expose a Supabase service-role key in browser code.
-
-## Validation
-
+## Quality checks
 ```bash
 npm run lint
 npm run build
 ```
 
-The production build has not yet been verified in the development environment.
+## Privacy status
+Current media selection, preview and editing work in the browser. Sign-in, database storage and cloud media uploads are not configured. Account-based private projects must not be enabled until a separate Supabase project and per-user Row Level Security policies are configured. Never put a service-role key in frontend code.
 
-## Roadmap
-
-1. Add actual video trim/re-encode/export.
-2. Improve audio processing with EQ, compression and noise reduction.
-3. Add a separate Supabase project, authentication and RLS-protected private project storage.
-4. Add automated tests, browser compatibility checks and deployment configuration.
+## Known limitations
+- Video clip boundaries are for preview only; video encoding/export is not included yet.
+- Audio denoising, EQ and multitrack editing are not included yet.
+- User accounts, saved projects and cloud storage are not configured.
+- Production build has not yet been verified.
