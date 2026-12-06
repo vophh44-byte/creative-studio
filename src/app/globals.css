@@ -679,3 +679,65 @@ button,a,input,select,textarea{font:inherit}
   .local-projects{margin-top:12px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+/* Photo Studio desktop correction: clear preview surface, scale image to workspace,
+   and keep the inspector privacy note out of the controls area. */
+@media(min-width:601px){
+ .workspace:has(.photo-pro-layout) .photo-pro-layout{
+  grid-template-columns:minmax(220px,16vw) minmax(0,1fr) minmax(290px,22vw)!important;
+  grid-template-areas:"tools canvas inspector"!important;
+  gap:16px!important;
+ }
+ .workspace:has(.photo-pro-layout) .photo-pro-stage{
+  background:#e8ece7!important;
+  background-image:none!important;
+  border:1px solid #d6ddd4!important;
+  padding:24px!important;
+  min-width:0!important;
+ }
+ .workspace:has(.photo-pro-layout) .crop-interaction-frame{
+  width:min(100%,960px)!important;
+  max-width:100%!important;
+  max-height:calc(100dvh - 250px)!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  line-height:0!important;
+ }
+ .workspace:has(.photo-pro-layout) .photo-pro-canvas{
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  max-width:100%!important;
+  max-height:calc(100dvh - 250px)!important;
+  object-fit:contain!important;
+  background:#fff!important;
+  box-shadow:0 10px 32px rgba(26,38,27,.16)!important;
+ }
+ .workspace:has(.photo-pro-layout) .crop-touch-overlay{
+  box-shadow:0 0 0 9999px rgba(30,40,32,.10),0 1px 6px rgba(0,0,0,.18)!important;
+  border:2px solid #fff!important;
+ }
+ .workspace:has(.photo-pro-layout) .photo-pro-panel .privacy-note{
+  display:none!important;
+ }
+ .workspace:has(.photo-pro-layout) .photo-pro-panel .photo-pro-section{
+  background:#fff!important;
+  color:#28332a!important;
+  border:1px solid #e0e5dd!important;
+  box-shadow:0 5px 18px rgba(24,35,25,.05)!important;
+ }
+ .workspace:has(.photo-pro-layout) .photo-pro-panel .pro-section-title,
+ .workspace:has(.photo-pro-layout) .photo-pro-panel .pro-field,
+ .workspace:has(.photo-pro-layout) .photo-pro-panel .pro-slider{
+  color:#344338!important;
+ }
+ .workspace:has(.photo-pro-layout) .photo-pro-panel .pro-slider b{
+  color:#26372b!important;
+ }
+ .workspace:has(.photo-pro-layout) .photo-pro-panel .pro-field select,
+ .workspace:has(.photo-pro-layout) .photo-pro-panel .pro-textarea{
+  color:#26332a!important;background:#f8faf7!important;border-color:#d7dfd5!important;
+ }
+}
