@@ -7,7 +7,7 @@ Creative Studio is a local-first, modular browser creative suite. Each studio ow
 
 | Studio | Current baseline | Next implementation |
 |---|---|---|
-| Photo | Existing canvas-based photo editor | Stabilise rendering, separate original-resolution export, robust layers/history, crop correctness, browser regression tests |
+| Photo | Existing canvas-based photo editor | Validate original-source export fidelity, robust layers/history, crop correctness, browser regression tests |
 | Video | Browser preview and FFmpeg.wasm clip trimming/export | Timeline model, multi-clip editing, transitions, captions, audio tracks, proxy/low-memory mode |
 | Audio | Browser playback, trim range, WAV export, IndexedDB projects | Real waveform peaks, non-destructive effects, fade, multi-clip timeline, MP3 export where licensing/encoding permits |
 | Voice | Microphone recording and WebM download | Recording library, trim, noise processing, format compatibility |
