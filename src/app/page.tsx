@@ -1,63 +1,48 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { Bell, Captions, Clapperboard, Crop, Download, Eraser, Folder, Gauge, Home as HomeIcon, Image as ImageIcon, Layers, Menu, Music2, Play, Plus, RotateCw, SlidersHorizontal, Sun, Type, User, WandSparkles, Scissors, Palette, Maximize2 } from "lucide-react";
+import { Clapperboard, Image as ImageIcon, Music2, Mic2, FolderOpen, ArrowUpRight, Sparkles, ShieldCheck } from "lucide-react";
 
-type Mode = "photo" | "video";
-const photoTools = [
-  {label:"Crop",icon:Crop,href:"/photo-editor",detail:"Resize & frame"},
-  {label:"Adjust",icon:SlidersHorizontal,href:"/photo-editor",detail:"Light & color"},
-  {label:"Filters",icon:Palette,href:"/photo-editor",detail:"Creative looks"},
-  {label:"Light",icon:Sun,href:"/photo-editor",detail:"Brightness"},
-  {label:"Text",icon:Type,href:"/photo-editor",detail:"Add typography"},
-  {label:"Effects",icon:WandSparkles,href:"/photo-editor",detail:"Finishing touches"},
-  {label:"Rotate",icon:RotateCw,href:"/photo-editor",detail:"Turn & flip"},
-  {label:"Remove",icon:Eraser,href:"/photo-editor",detail:"Erase marks"},
-  {label:"Trim",icon:Scissors,href:"/video-editor",detail:"Cut a clip"},
-  {label:"Speed",icon:Gauge,href:"/video-editor",detail:"Change pace"},
-  {label:"Music",icon:Music2,href:"/audio-studio",detail:"Shape sound"},
-  {label:"Captions",icon:Captions,href:"/video-editor",detail:"Add subtitles"}
-];
-const videoTools = [
-  {label:"Trim",icon:Scissors,href:"/video-editor",detail:"Cut your clip"},
-  {label:"Speed",icon:Gauge,href:"/video-editor",detail:"Change pace"},
-  {label:"Filters",icon:Palette,href:"/video-editor",detail:"Set the mood"},
-  {label:"Effects",icon:WandSparkles,href:"/video-editor",detail:"Add a style"},
-  {label:"Rotate",icon:RotateCw,href:"/video-editor",detail:"Turn & flip"},
-  {label:"Music",icon:Music2,href:"/audio-studio",detail:"Add sound"},
-  {label:"Captions",icon:Captions,href:"/video-editor",detail:"Subtitles"},
-  {label:"Export",icon:Download,href:"/video-editor",detail:"Save your video"}
+const studios = [
+  { title: "Photo Editor", description: "Crop, retouch, add text, apply filters and export HD images.", href: "/photo-editor", icon: ImageIcon, tag: "IMAGE STUDIO" },
+  { title: "Video Editor", description: "Trim clips, adjust playback and prepare your videos for export.", href: "/video-editor", icon: Clapperboard, tag: "VIDEO STUDIO" },
+  { title: "Audio Studio", description: "Work with audio, preview tracks, trim selections and export sound.", href: "/audio-studio", icon: Music2, tag: "AUDIO STUDIO" },
+  { title: "Voice Studio", description: "Record your voice, listen back and save your recordings.", href: "/voice-studio", icon: Mic2, tag: "RECORDING STUDIO" }
 ];
 
 export default function Home() {
-  const [mode,setMode]=useState<Mode>("photo");
-  const tools=mode==="photo"?photoTools:videoTools;
-  return <main className="studio-home">
-    <header className="studio-topbar">
-      <Link href="/" className="studio-brand"><span className="studio-brand-icon"><Clapperboard size={25}/></span><span><b>CREATIVE<span>STUDIO</span></b><small>Photo & Video Editor Online</small></span></Link>
-      <div className="studio-top-actions"><span className="studio-local-pill">LOCAL EDITING</span><Link href="/photo-editor" aria-label="Open photo editor"><Bell size={20}/></Link><Link href="/photo-editor" aria-label="Open editing tools"><Menu size={23}/></Link></div>
-    </header>
-    <section className="studio-preview-card">
-      <div className="studio-preview-image"><div className="studio-sky-glow"/><div className="studio-mosque"><i/><i/><i/><b/><span/><em/><strong/></div><div className="studio-preview-corners"><i/><i/><i/><i/></div><div className="studio-preview-empty"><ImageIcon size={28}/><b>Your creative space</b><span>Choose a photo or video to begin editing</span></div></div>
-      <div className="studio-playback"><span className="studio-play"><Play size={19} fill="currentColor"/></span><span>00:00</span><div className="studio-progress"><i/></div><span>{mode==="photo"?"PHOTO":"00:15"}</span><Maximize2 size={19}/></div>
-      <div className="studio-timeline"><span className="timeline-arrow">‹</span><div className="timeline-track"><i/><i/><i/><i/><i/><b/></div><span className="timeline-arrow">›</span></div>
-    </section>
-    <section className="studio-mode-switch" aria-label="Choose editing mode">
-      <button className={mode==="photo"?"selected":""} onClick={()=>setMode("photo")}><ImageIcon size={21}/> Photo Edit</button>
-      <button className={mode==="video"?"selected":""} onClick={()=>setMode("video")}><Clapperboard size={21}/> Video Edit</button>
-    </section>
-    <section className="studio-tools-section">
-      <div className="studio-tools-heading"><span>TOOLS & CATEGORIES</span><small>{tools.length} tools</small></div>
-      <div className="studio-tool-grid">{tools.map(({label,icon:Icon,href,detail})=><Link href={href} key={label} className="studio-tool-tile"><Icon size={27} strokeWidth={1.8}/><b>{label}</b><small>{detail}</small></Link>)}</div>
-    </section>
-    <Link href={mode==="photo"?"/photo-editor":"/video-editor"} className="studio-export-button"><Download size={23}/> Export / Download</Link>
-    <nav className="studio-bottom-nav">
-      <Link href="/" className="current"><HomeIcon size={23}/><span>Home</span></Link>
-      <Link href="/photo-editor"><Folder size={23}/><span>My Edits</span></Link>
-      <Link href={mode==="photo"?"/photo-editor":"/video-editor"} className="studio-add"><Plus size={32}/></Link>
-      <Link href="/photo-editor"><Layers size={23}/><span>Projects</span></Link>
-      <Link href="/voice-studio"><User size={23}/><span>Account</span></Link>
-    </nav>
-  </main>;
+  return (
+    <main className="launcher-page">
+      <header className="launcher-header">
+        <Link href="/" className="launcher-brand">
+          <span className="launcher-logo"><Clapperboard size={27} /></span>
+          <span><strong>CREATIVE<span> STUDIO</span></strong><small>Make something wonderful</small></span>
+        </Link>
+        <div className="launcher-status"><ShieldCheck size={16}/> Private, local editing</div>
+      </header>
+
+      <section className="launcher-hero">
+        <span className="launcher-eyebrow"><Sparkles size={15}/> YOUR CREATIVE WORKSPACE</span>
+        <h1>What would you like<br/><span>to create today?</span></h1>
+        <p>Choose a studio to get started. Each editor opens in its own dedicated workspace, with the tools you need in one place.</p>
+      </section>
+
+      <section className="launcher-grid" aria-label="Choose a creative studio">
+        {studios.map(({title,description,href,icon:Icon,tag}) => (
+          <Link href={href} className="launcher-card" key={href}>
+            <div className="launcher-card-top"><span className="launcher-card-icon"><Icon size={29}/></span><ArrowUpRight size={21} className="launcher-arrow"/></div>
+            <span className="launcher-tag">{tag}</span>
+            <h2>{title}</h2>
+            <p>{description}</p>
+            <span className="launcher-open">Open {title} <ArrowUpRight size={16}/></span>
+          </Link>
+        ))}
+      </section>
+
+      <footer className="launcher-footer">
+        <span>CREATIVE STUDIO</span>
+        <span>Choose a tool. Create at your pace.</span>
+      </footer>
+    </main>
+  );
 }
