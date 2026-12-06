@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, Download, ImagePlus, Type, Square, Trash2, Plus, Layers, ChevronUp, ChevronDown } from "lucide-react";
 
 type SizeKey = "square" | "story" | "landscape";
+type TemplateKey = "editorial" | "story" | "thumbnail";
 type Layer = { id:number; name:string; kind:"text"|"shape"; text:string; x:number; y:number; width:number; height:number; color:string; fontSize:number; visible:boolean };
 const sizes:Record<SizeKey,{label:string;width:number;height:number}> = {
  square:{label:"Square · 1080 × 1080",width:1080,height:1080},
@@ -24,7 +25,7 @@ export default function DesignStudio(){
  const imageUrlRef=useRef("");
  const nextId=useRef(5);
  const dragRef=useRef<{id:number;startX:number;startY:number;layerX:number;layerY:number}|null>(null);
- const [size,setSize]=useState<SizeKey>("square");
+ const [size,setSize]=useState<SizeKey>("square");\n const [template,setTemplate]=useState<TemplateKey>("editorial");
  const [background,setBackground]=useState("#f3efe7");
  const [layers,setLayers]=useState<Layer[]>(initialLayers);
  const [selected,setSelected]=useState(1);
@@ -54,6 +55,8 @@ export default function DesignStudio(){
  },[size,background,layers,selected,imageName]);
 
  function updateActive(patch:Partial<Layer>){setLayers(current=>current.map(layer=>layer.id===selected?{...layer,...patch}:layer));}
+ function applyTemplate(key:TemplateKey){const preset=templates[key];setTemplate(key);setSize(preset.size);setBackground(preset.background);setLayers(preset.layers.map(layer=>({...layer})));setSelected(2);nextId.current=5;clearImage();setNotice(`${preset.label} loaded. Customize the text, colours and positions.`);}
+ function alignActive(axis:"horizontal"|"vertical",position:"start"|"center"|"end"){if(!active)return;const extent=axis==="horizontal"?dims.width:dims.height;const length=axis==="horizontal"?active.width:active.height;const value=position==="start"?24:position==="center"?(extent-length)/2:extent-length-24;updateActive(axis==="horizontal"?{x:Math.round(value)}:{y:Math.round(value)});setNotice(`Layer aligned ${position}.`);}
  function addText(){const id=nextId.current++;setLayers(current=>[...current,{id,name:"Text layer",kind:"text",text:"New text",x:90,y:Math.round(dims.height*.48),width:850,height:90,color:"#20251f",fontSize:64,visible:true}]);setSelected(id);setNotice("Text layer added. Edit its content and drag it into position.");}
  function addShape(){const id=nextId.current++;setLayers(current=>[...current,{id,name:"Rectangle",kind:"shape",text:"",x:100,y:Math.round(dims.height*.55),width:260,height:28,color:"#b49a62",fontSize:0,visible:true}]);setSelected(id);setNotice("Rectangle layer added. Drag it to reposition.");}
  function addImage(file?:File){if(!file)return;if(!file.type.startsWith("image/")){setNotice("Please choose an image file.");return;}if(file.size>20*1024*1024){setNotice("Choose an image under 20 MB for smooth editing.");return;}if(imageUrlRef.current)URL.revokeObjectURL(imageUrlRef.current);const url=URL.createObjectURL(file);imageUrlRef.current=url;const img=new Image();img.onload=()=>{imageRef.current=img;setImageName(file.name);setNotice("Image added. It is placed on the right side of the canvas.");};img.onerror=()=>{URL.revokeObjectURL(url);setNotice("This image could not be opened.");};img.src=url;}
@@ -74,6 +77,7 @@ export default function DesignStudio(){
    <div className="workspace-heading"><div className="eyebrow">DESIGN WORKSPACE / 05</div><h1>Design your next idea.</h1><p>Create posters, social graphics and thumbnails with movable text and shape layers. Everything is rendered locally in this browser.</p></div>
    <div className="design-studio-layout design-layer-layout">
     <aside className="trim-panel design-controls">
+     <label className="quality-select">START WITH A TEMPLATE<select value={template} onChange={e=>applyTemplate(e.target.value as TemplateKey)}>{Object.entries(templates).map(([key,value])=><option key={key} value={key}>{value.label}</option>)}</select></label>
      <label className="quality-select">CANVAS SIZE<select value={size} onChange={e=>setSize(e.target.value as SizeKey)}>{Object.entries(sizes).map(([key,value])=><option key={key} value={key}>{value.label}</option>)}</select></label>
      <label className="quality-select">BACKGROUND<input type="color" value={background} onChange={e=>setBackground(e.target.value)}/></label>
      <div className="design-add-row"><button className="light-action" onClick={addText}><Type size={14}/> Add text</button><button className="light-action" onClick={addShape}><Plus size={14}/> Add shape</button></div>
@@ -87,6 +91,7 @@ export default function DesignStudio(){
       {active.kind==="text"&&<><label className="quality-select">TEXT<textarea value={active.text} onChange={e=>updateActive({text:e.target.value})} rows={3}/></label><label className="quality-select">FONT SIZE · {active.fontSize}px<input type="range" min="16" max="180" value={active.fontSize} onChange={e=>updateActive({fontSize:Number(e.target.value)})}/></label></>}
       <label className="quality-select">COLOUR<input type="color" value={active.color} onChange={e=>updateActive({color:e.target.value})}/></label>
       {active.kind==="shape"&&<><label className="quality-select">WIDTH · {active.width}px<input type="range" min="20" max={dims.width} value={active.width} onChange={e=>updateActive({width:Number(e.target.value)})}/></label><label className="quality-select">HEIGHT · {active.height}px<input type="range" min="4" max={Math.min(500,dims.height)} value={active.height} onChange={e=>updateActive({height:Number(e.target.value)})}/></label></>}
+      <div className="layer-align-tools"><b>ALIGN SELECTED LAYER</b><div className="design-add-row"><button className="light-action" onClick={()=>alignActive("horizontal","start")}>Left</button><button className="light-action" onClick={()=>alignActive("horizontal","center")}>Center</button><button className="light-action" onClick={()=>alignActive("horizontal","end")}>Right</button></div><div className="design-add-row"><button className="light-action" onClick={()=>alignActive("vertical","start")}>Top</button><button className="light-action" onClick={()=>alignActive("vertical","center")}>Middle</button><button className="light-action" onClick={()=>alignActive("vertical","end")}>Bottom</button></div></div>
       <div className="design-add-row"><button className="light-action" onClick={()=>moveLayer(-1)} title="Move layer backward"><ChevronDown size={14}/> Back</button><button className="light-action" onClick={()=>moveLayer(1)} title="Move layer forward"><ChevronUp size={14}/> Forward</button></div>
       <button className="light-action" onClick={()=>updateActive({visible:!active.visible})}>{active.visible?"Hide layer":"Show layer"}</button><button className="light-action" onClick={removeLayer}><Trash2 size={14}/> Delete layer</button>
      </div>}
@@ -95,7 +100,7 @@ export default function DesignStudio(){
     <div className="design-canvas-wrap"><div className="design-canvas-inner"><canvas ref={canvasRef} aria-label="Design preview. Select and drag a layer to move it." onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}/></div><p>{dims.width} × {dims.height} px · Drag layers to reposition · PNG export</p></div>
    </div>
    <p role="status" className="status-message">{notice}</p>
-   <aside className="privacy-note"><Square size={17}/><div><b>Local design workspace</b><p>Movable text and rectangle layers, layer ordering, visibility, colour controls, image placement and PNG export are available. Templates, resizing handles, multi-page documents and project saving are still to come.</p></div></aside>
+   <aside className="privacy-note"><Square size={17}/><div><b>Local design workspace</b><p>Movable text and rectangle layers, layer ordering, visibility, colour controls, image placement and PNG export are available. Three starter templates and layer alignment controls are available. Resizing handles, multi-page documents and project saving are still to come.</p></div></aside>
   </section>
   <footer className="workspace-foot">LOCAL-FIRST WORKSPACE · YOUR MEDIA STAYS IN THIS BROWSER</footer>
  </main>;
