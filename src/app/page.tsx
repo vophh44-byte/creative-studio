@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Clapperboard, Image as ImageIcon, Music2, Mic2, FolderOpen, ArrowUpRight, Sparkles, ShieldCheck, Palette, FileText } from "lucide-react";
+import { Clapperboard, Image as ImageIcon, Music2, Mic2, ArrowUpRight, Sparkles, ShieldCheck, Palette, FileText } from "lucide-react";
 
 const studios = [
   { title: "Photo Editor", description: "Crop, retouch, add text, apply filters and export HD images.", href: "/photo-editor", icon: ImageIcon, tag: "IMAGE STUDIO" },
