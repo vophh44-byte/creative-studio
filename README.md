@@ -3,8 +3,8 @@
 Premium, browser-first creative workspace for photo, video, audio and voice.
 
 ## Implemented workspaces
-- **Photo Studio:** choose a local image, adjust brightness/contrast/saturation, rotate, reset, save and reopen projects in this browser, and export PNG.
-- **Video Studio:** local preview, in/out range selection and browser-side MP4 re-encoding/export using FFmpeg WebAssembly.
+- **Photo Studio:** choose a local image, adjust brightness/contrast/saturation, rotate, reset, save and reopen projects in this browser, and export full-resolution lossless PNG or 94%-quality JPG. Images above 40 megapixels are rejected with a clear message to protect browser memory.
+- **Video Studio:** local preview, in/out range selection and browser-side MP4 re-encoding/export using FFmpeg WebAssembly. Choose fast 720p, Full HD 1080p or original dimensions; the 720p profile is the recommended balance for older devices.
 - **Audio Studio:** local audio preview, volume, in/out trimming and WAV export.
 - **Voice Studio:** microphone recording with pause/resume, playback and WebM download.
 - Responsive charcoal, champagne-gold and warm-white dashboard design.
@@ -36,6 +36,12 @@ npm run build
 
 ## Privacy status
 Media selection, preview, editing and photo-project saving run in the browser. Photo projects are stored in IndexedDB on the current device/browser only; they are not synced to an account and may be removed if browser data is cleared. Sign-in, database storage and cloud media uploads are not configured. Account-based private projects must not be enabled until a separate Supabase project and per-user Row Level Security policies are configured. Never put a service-role key in frontend code.
+
+## Image and performance safeguards
+- The dashboard artwork is CSS-generated, so it does not depend on remote image URLs that can break or disappear.
+- Unsupported or damaged image files show an actionable error instead of silently replacing the current preview.
+- Photo export preserves source pixel dimensions; browser memory remains the limiting factor for very large images.
+- Video export uses a single-thread WebAssembly encoder and an ultrafast preset. It remains CPU- and memory-intensive; 720p is the lighter option. The app does not claim GPU acceleration.
 
 ## Known limitations
 - Video export currently re-encodes to MP4 (H.264/AAC); advanced timeline editing, filters, transitions and captions are not implemented.
