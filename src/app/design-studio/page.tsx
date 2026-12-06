@@ -12,12 +12,26 @@ const sizes:Record<SizeKey,{label:string;width:number;height:number}> = {
  story:{label:"Story · 1080 × 1920",width:1080,height:1920},
  landscape:{label:"Landscape · 1920 × 1080",width:1920,height:1080},
 };
-const initialLayers:Layer[]=[
- {id:1,name:"Main heading",kind:"text",text:"Make something\nwonderful.",x:86,y:390,width:820,height:260,color:"#20251f",fontSize:88,visible:true},
- {id:2,name:"Accent bar",kind:"shape",text:"",x:86,y:315,width:130,height:12,color:"#b49a62",fontSize:0,visible:true},
- {id:3,name:"Subtitle",kind:"text",text:"YOUR NEXT BIG IDEA STARTS HERE",x:86,y:730,width:820,height:50,color:"#20251f",fontSize:24,visible:true},
- {id:4,name:"Studio signature",kind:"text",text:"CREATIVE STUDIO",x:86,y:970,width:820,height:40,color:"#20251f",fontSize:20,visible:true},
-];
+const templates:Record<TemplateKey,{label:string;size:SizeKey;background:string;layers:Layer[]}>={
+ editorial:{label:"Editorial poster",size:"square",background:"#f3efe7",layers:[
+  {id:1,name:"Main heading",kind:"text",text:"Make something\\nwonderful.",x:86,y:390,width:820,height:260,color:"#20251f",fontSize:88,visible:true},
+  {id:2,name:"Accent bar",kind:"shape",text:"",x:86,y:315,width:130,height:12,color:"#b49a62",fontSize:0,visible:true},
+  {id:3,name:"Subtitle",kind:"text",text:"YOUR NEXT BIG IDEA STARTS HERE",x:86,y:730,width:820,height:50,color:"#20251f",fontSize:24,visible:true},
+  {id:4,name:"Studio signature",kind:"text",text:"CREATIVE STUDIO",x:86,y:970,width:820,height:40,color:"#20251f",fontSize:20,visible:true},
+ ]},
+ story:{label:"Social story",size:"story",background:"#f0e9df",layers:[
+  {id:1,name:"Main heading",kind:"text",text:"A moment\\nto remember.",x:76,y:560,width:900,height:280,color:"#20251f",fontSize:92,visible:true},
+  {id:2,name:"Accent bar",kind:"shape",text:"",x:76,y:475,width:150,height:14,color:"#b49a62",fontSize:0,visible:true},
+  {id:3,name:"Subtitle",kind:"text",text:"YOUR STORY STARTS HERE",x:76,y:900,width:900,height:60,color:"#20251f",fontSize:28,visible:true},
+  {id:4,name:"Studio signature",kind:"text",text:"CREATIVE STUDIO",x:76,y:1780,width:900,height:50,color:"#20251f",fontSize:22,visible:true},
+ ]},
+ thumbnail:{label:"Video thumbnail",size:"landscape",background:"#e9e6df",layers:[
+  {id:1,name:"Main heading",kind:"text",text:"THE BIG\\nIDEA",x:90,y:300,width:1000,height:300,color:"#20251f",fontSize:112,visible:true},
+  {id:2,name:"Accent bar",kind:"shape",text:"",x:90,y:220,width:170,height:16,color:"#b49a62",fontSize:0,visible:true},
+  {id:3,name:"Subtitle",kind:"text",text:"A NEW VIDEO",x:90,y:700,width:1000,height:60,color:"#20251f",fontSize:34,visible:true},
+  {id:4,name:"Studio signature",kind:"text",text:"CREATIVE STUDIO",x:90,y:990,width:1000,height:40,color:"#20251f",fontSize:22,visible:true},
+ ]}
+};
 
 export default function DesignStudio(){
  const canvasRef=useRef<HTMLCanvasElement>(null);
@@ -28,7 +42,7 @@ export default function DesignStudio(){
  const [size,setSize]=useState<SizeKey>("square");
  const [template,setTemplate]=useState<TemplateKey>("editorial");
  const [background,setBackground]=useState("#f3efe7");
- const [layers,setLayers]=useState<Layer[]>(templates.editorial.layers.map(layer=>({...layer})));
+ const [layers,setLayers]=useState<Layer[]>(()=>templates.editorial.layers.map(layer=>({...layer})));
  const [selected,setSelected]=useState(2);
  const [imageName,setImageName]=useState("");
  const [notice,setNotice]=useState("Add text or shapes, select a layer and drag it on the canvas.");
@@ -53,7 +67,7 @@ export default function DesignStudio(){
    const h=active.kind==="text"?Math.max(active.height,active.text.split("\n").length*active.fontSize*1.16):active.height;
    ctx.strokeRect(active.x-5,active.y-5,active.width+10,h+10);ctx.restore();
   }
- },[size,background,layers,selected,imageName]);
+ },[size,background,layers,selected,imageName,active,dims.height,dims.width]);
 
  function updateActive(patch:Partial<Layer>){setLayers(current=>current.map(layer=>layer.id===selected?{...layer,...patch}:layer));}
  function applyTemplate(key:TemplateKey){const preset=templates[key];setTemplate(key);setSize(preset.size);setBackground(preset.background);setLayers(preset.layers.map(layer=>({...layer})));setSelected(2);nextId.current=5;clearImage();setNotice(`${preset.label} loaded. Customize the text, colours and positions.`);}
