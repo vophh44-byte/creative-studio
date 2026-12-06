@@ -830,3 +830,17 @@ html body main.workspace:has(.photo-pro-layout) .photo-pro-main .photo-pro-stage
 .design-canvas-inner canvas{touch-action:none;cursor:grab}
 .design-canvas-inner canvas:active{cursor:grabbing}
 @media(max-width:800px){.design-layer-layout{grid-template-columns:1fr}.design-controls{max-height:none;overflow:visible}.design-canvas-inner{min-height:300px}}
+
+/* PDF Studio page-operation controls */
+.pdf-tools-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.pdf-tool-card{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:18px;border:1px solid #e1e6de;border-radius:12px;background:#fbfcfa;color:#39443a}
+.pdf-tool-card h3{margin:0;font-size:15px;font-weight:700}
+.pdf-tool-card p{margin:0;color:#788176;font-size:12px;line-height:1.55;min-height:38px}
+.pdf-tool-card>label:not(.small-upload){display:flex;flex-direction:column;gap:6px;width:100%;font-size:9px;letter-spacing:1px;font-weight:700;color:#6b7768}
+.pdf-tool-card input:not([type=file]){width:100%;padding:10px;border:1px solid #dfe5dd;border-radius:7px;background:#fff;color:#303a31;font-size:13px;letter-spacing:normal}
+.pdf-tool-card small{font-size:10px;color:#8a9387;line-height:1.4}
+.pdf-tool-card .dark-action{margin-top:auto}
+.pdf-tool-card button:disabled{opacity:.55;cursor:not-allowed}
+.pdf-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+@media(max-width:900px){.pdf-tools-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.pdf-tools-grid{grid-template-columns:1fr}.pdf-tool-card p{min-height:0}.transport{align-items:flex-start;gap:12px;flex-direction:column}}
