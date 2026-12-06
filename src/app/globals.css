@@ -844,3 +844,10 @@ html body main.workspace:has(.photo-pro-layout) .photo-pro-main .photo-pro-stage
 .pdf-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 @media(max-width:900px){.pdf-tools-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.pdf-tools-grid{grid-template-columns:1fr}.pdf-tool-card p{min-height:0}.transport{align-items:flex-start;gap:12px;flex-direction:column}}
+
+
+/* Graphic Design template and alignment controls */
+.layer-align-tools{display:flex;flex-direction:column;gap:7px;border-top:1px solid #e3e8e1;padding-top:12px}
+.layer-align-tools>b{font-size:9px;letter-spacing:1px;color:#8b744b}
+.layer-align-tools .design-add-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+.layer-align-tools button{min-width:0;padding:9px 5px;font-size:10px}
