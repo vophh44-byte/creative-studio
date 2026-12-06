@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Bell, Captions, Clapperboard, Crop, Download, Eraser, Folder, Gauge, Home, Image as ImageIcon, Layers, Menu, Music2, Play, Plus, RotateCw, SlidersHorizontal, Sun, Type, User, WandSparkles, Scissors, Palette, Maximize2 } from "lucide-react";
+import { Bell, Captions, Clapperboard, Crop, Download, Eraser, Folder, Gauge, Home as HomeIcon, Image as ImageIcon, Layers, Menu, Music2, Play, Plus, RotateCw, SlidersHorizontal, Sun, Type, User, WandSparkles, Scissors, Palette, Maximize2 } from "lucide-react";
 
 type Mode = "photo" | "video";
 const photoTools = [
@@ -53,7 +53,7 @@ export default function Home() {
     </section>
     <Link href={mode==="photo"?"/photo-editor":"/video-editor"} className="studio-export-button"><Download size={23}/> Export / Download</Link>
     <nav className="studio-bottom-nav">
-      <Link href="/" className="current"><Home size={23}/><span>Home</span></Link>
+      <Link href="/" className="current"><HomeIcon size={23}/><span>Home</span></Link>
       <Link href="/photo-editor"><Folder size={23}/><span>My Edits</span></Link>
       <Link href={mode==="photo"?"/photo-editor":"/video-editor"} className="studio-add"><Plus size={32}/></Link>
       <Link href="/photo-editor"><Layers size={23}/><span>Projects</span></Link>
