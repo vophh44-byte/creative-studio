@@ -39,11 +39,17 @@ export default function PhotoEditor(){
   const canvas=canvasRef.current,img=imageRef.current;if(!canvas||!img)return;
   const sideways=Math.abs(settings.rotation%180)===90,baseW=sideways?img.naturalHeight:img.naturalWidth,baseH=sideways?img.naturalWidth:img.naturalHeight;
   let w=baseW,h=baseH;const target=ratioValue(settings.crop);if(target){if(w/h>target)w=h*target;else h=w/target;}
-  w=Math.max(1,Math.round(w));h=Math.max(1,Math.round(h));canvas.width=w;canvas.height=h;
-  const ctx=canvas.getContext("2d");if(!ctx)return;ctx.clearRect(0,0,w,h);
+  w=Math.max(1,Math.round(w));h=Math.max(1,Math.round(h));
+  // Keep the live editing canvas deliberately small: full-resolution mobile canvases
+  // can allocate hundreds of MB and cause the browser tab to be killed.
+  const previewScale=Math.min(1,Math.sqrt(3000000/(w*h)),2048/Math.max(w,h));
+  const renderW=Math.max(1,Math.round(w*previewScale)),renderH=Math.max(1,Math.round(h*previewScale));
+  canvas.width=renderW;canvas.height=renderH;
+  const scaleX=renderW/w,scaleY=renderH/h;
+  const ctx=canvas.getContext("2d",{alpha:false});if(!ctx)return;ctx.clearRect(0,0,renderW,renderH);
   const zoom=Math.max(100,settings.zoom)/100;
   const coverScale=Math.max(w/img.naturalWidth,h/img.naturalHeight);
-  ctx.save();ctx.translate(w/2+(settings.cropX*w/200),h/2+(settings.cropY*h/200));ctx.scale(settings.flipH?-1:1,settings.flipV?-1:1);ctx.rotate(settings.rotation*Math.PI/180);
+  ctx.save();ctx.translate(renderW/2+(settings.cropX*renderW/200),renderH/2+(settings.cropY*renderH/200));ctx.scale(settings.flipH?-1:1,settings.flipV?-1:1);ctx.rotate(settings.rotation*Math.PI/180);
   let filter="brightness("+settings.brightness+"%) contrast("+settings.contrast+"%) saturate("+settings.saturation+"%) blur("+settings.blur+"px) hue-rotate("+settings.hue+"deg)";
   if(settings.filter==="mono")filter+=" grayscale(1)";
   if(settings.filter==="sepia"||settings.filter==="vintage")filter+=" sepia(.85)";
@@ -52,13 +58,13 @@ export default function PhotoEditor(){
   if(settings.filter==="cool")filter+=" hue-rotate(12deg) saturate(1.08)";
   if(settings.filter==="warm")filter+=" sepia(.22) saturate(1.15)";
   ctx.filter=filter;
-  const drawW=img.naturalWidth*coverScale*zoom,drawH=img.naturalHeight*coverScale*zoom;
+  const drawW=img.naturalWidth*coverScale*zoom*scaleX,drawH=img.naturalHeight*coverScale*zoom*scaleY;
   ctx.drawImage(img,-drawW/2,-drawH/2,drawW,drawH);
   ctx.restore();
   if(settings.warmth!==0){ctx.save();ctx.globalAlpha=Math.abs(settings.warmth)/250;ctx.globalCompositeOperation="soft-light";ctx.fillStyle=settings.warmth>0?"#ff9d42":"#579ee8";ctx.fillRect(0,0,w,h);ctx.restore();}
-  if(settings.vignette>0){const g=ctx.createRadialGradient(w/2,h/2,Math.min(w,h)*.18,w/2,h/2,Math.max(w,h)*.72);g.addColorStop(0,"#00000000");g.addColorStop(1,"rgba(0,0,0,"+(settings.vignette/100*.78)+")");ctx.fillStyle=g;ctx.fillRect(0,0,w,h);}
-  strokes.forEach(stroke=>{if(!stroke.points.length)return;ctx.save();ctx.strokeStyle=stroke.color;ctx.lineWidth=stroke.width;ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();ctx.moveTo(stroke.points[0].x*w,stroke.points[0].y*h);stroke.points.slice(1).forEach(p=>ctx.lineTo(p.x*w,p.y*h));ctx.stroke();ctx.restore();});
-  if(settings.text){ctx.save();ctx.fillStyle=settings.textColor;ctx.textAlign="center";ctx.textBaseline=settings.textPosition==="top"?"top":settings.textPosition==="center"?"middle":"bottom";ctx.font=settings.fontStyle+" "+settings.fontWeight+" "+settings.textSize+"px "+JSON.stringify(settings.fontFamily);ctx.shadowColor="#00000099";ctx.shadowBlur=5;const y=settings.textPosition==="top"?h*.07:settings.textPosition==="center"?h/2:h*.93;ctx.fillText(settings.text.slice(0,120),w/2,y,w*.9);ctx.restore();}
+  if(settings.vignette>0){const g=ctx.createRadialGradient(renderW/2,renderH/2,Math.min(renderW,renderH)*.18,renderW/2,renderH/2,Math.max(renderW,renderH)*.72);g.addColorStop(0,"#00000000");g.addColorStop(1,"rgba(0,0,0,"+(settings.vignette/100*.78)+")");ctx.fillStyle=g;ctx.fillRect(0,0,renderW,renderH);}
+  strokes.forEach(stroke=>{if(!stroke.points.length)return;ctx.save();ctx.strokeStyle=stroke.color;ctx.lineWidth=stroke.width;ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();ctx.moveTo(stroke.points[0].x*renderW,stroke.points[0].y*renderH);stroke.points.slice(1).forEach(p=>ctx.lineTo(p.x*renderW,p.y*renderH));ctx.stroke();ctx.restore();});
+  if(settings.text){ctx.save();ctx.fillStyle=settings.textColor;ctx.textAlign="center";ctx.textBaseline=settings.textPosition==="top"?"top":settings.textPosition==="center"?"middle":"bottom";ctx.font=settings.fontStyle+" "+settings.fontWeight+" "+Math.max(1,settings.textSize*previewScale)+"px "+JSON.stringify(settings.fontFamily);ctx.shadowColor="#00000099";ctx.shadowBlur=5;const y=settings.textPosition==="top"?renderH*.07:settings.textPosition==="center"?renderH/2:renderH*.93;ctx.fillText(settings.text.slice(0,120),renderW/2,y,renderW*.9);ctx.restore();}
  },[src,settings,strokes]);
  function canvasPoint(e:PointerEvent<HTMLCanvasElement>):Point{const r=e.currentTarget.getBoundingClientRect();return{x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))};}
  function cropPointerDown(e:PointerEvent<HTMLDivElement>){if(!src||activeCategory!=="crop")return;e.preventDefault();const rect=e.currentTarget.getBoundingClientRect();const target=e.target as HTMLElement;const handle=target.closest("[data-crop-handle]")?.getAttribute("data-crop-handle")||"move";remember();cropGesture.current={pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,cropX:settings.cropX,cropY:settings.cropY,zoom:settings.zoom,handle,rect};e.currentTarget.setPointerCapture(e.pointerId);}
