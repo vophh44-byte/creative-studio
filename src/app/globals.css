@@ -310,3 +310,82 @@
 .launcher-footer{width:min(1060px,100%);margin:48px auto 0;padding:20px 0;border-top:1px solid #ffffff16;display:flex;justify-content:space-between;color:#777487;font-size:10px;letter-spacing:.5px}
 @media(max-width:900px){.launcher-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:680px}.launcher-card{min-height:220px}}
 @media(max-width:520px){.launcher-page{padding:0 16px}.launcher-header{height:70px}.launcher-brand strong{font-size:16px}.launcher-status{font-size:0;padding:9px}.launcher-status svg{width:18px;height:18px}.launcher-hero{padding:46px 0 30px}.launcher-hero h1{font-size:39px;letter-spacing:-1.4px}.launcher-hero p{font-size:13px}.launcher-grid{gap:11px}.launcher-card{padding:16px 14px;min-height:215px;border-radius:16px}.launcher-card-icon{width:48px;height:48px}.launcher-card h2{font-size:16px}.launcher-card p{font-size:11px}.launcher-tag{font-size:8px}.launcher-footer{margin-top:32px;font-size:9px;gap:12px}}
+
+/* Photo editor responsive repair: dark, balanced desktop and usable scrolling mobile */
+.workspace:has(.photo-pro-layout){--paper:#0b0e17;--white:#141a28;--line:#293044;background:#0b0e17;color:#f5f2fb;min-height:100vh}
+.workspace:has(.photo-pro-layout) .workspace-header{background:#0e1320;border-color:#293044;color:#f5f2fb}
+.workspace:has(.photo-pro-layout) .workspace-header>b span{color:#b78bff}
+.workspace:has(.photo-pro-layout) .back-link,.workspace:has(.photo-pro-layout) .workspace-title{color:#aaa7b8}
+.workspace:has(.photo-pro-layout) .workspace-content{width:100%;max-width:none;margin:0;padding:22px clamp(12px,2vw,32px) 28px}
+.workspace:has(.photo-pro-layout) .workspace-heading{margin:0 0 16px}
+.workspace:has(.photo-pro-layout) .workspace-heading h1{font-size:clamp(24px,2.4vw,36px);color:#f5f2fb;margin:6px 0}
+.workspace:has(.photo-pro-layout) .workspace-heading p{color:#a8a5b4}
+.workspace:has(.photo-pro-layout) .photo-pro-layout{display:grid;grid-template-columns:220px minmax(0,1fr) 300px;grid-template-areas:"tools canvas inspector";gap:14px;align-items:start;min-height:0;overflow:visible}
+.workspace:has(.photo-pro-layout) .photo-pro-main{grid-area:canvas;min-width:0;display:flex;flex-direction:column;gap:0}
+.workspace:has(.photo-pro-layout) .photo-pro-toolbar{background:#141a28;border:1px solid #293044;border-bottom:0;padding:10px;gap:7px}
+.workspace:has(.photo-pro-layout) .photo-pro-toolbar button{background:#20283a;border-color:#30394d;color:#e9e4f4;font-size:11px;min-height:36px}
+.workspace:has(.photo-pro-layout) .photo-pro-toolbar .pro-upload{background:#713bd1;border-color:#8955e8;color:white}
+.workspace:has(.photo-pro-layout) .photo-pro-stage{height:clamp(340px,58vh,690px);min-height:340px;max-height:690px;padding:clamp(10px,2vw,24px);background-color:#252b38;border-color:#343c4e;overflow:hidden}
+.workspace:has(.photo-pro-layout) .photo-pro-canvas{max-width:100%;max-height:100%;object-fit:contain}
+.workspace:has(.photo-pro-layout) .crop-interaction-frame{max-width:100%;max-height:100%}
+.workspace:has(.photo-pro-layout) .photo-pro-bottom{background:#141a28;border-color:#293044;color:#aaa7b8}
+.workspace:has(.photo-pro-layout) .photo-pro-panel{display:contents}
+.workspace:has(.photo-pro-layout) .editor-category-nav{grid-area:tools;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:8px;padding:12px;background:#111725;border:1px solid #293044;border-radius:16px;position:static}
+.workspace:has(.photo-pro-layout) .editor-category-nav:before{content:"EDITING TOOLS";grid-column:1/-1;color:#aaa7b8;font-size:11px;font-weight:700;letter-spacing:1.3px;padding:2px 0 7px}
+.workspace:has(.photo-pro-layout) .editor-category-nav button{display:flex;min-width:0;min-height:76px;flex-direction:column;align-items:center;justify-content:center;gap:7px;border:1px solid #2c3448;border-radius:12px;background:#1a2030;color:#c49aff;font-size:11px;touch-action:manipulation}
+.workspace:has(.photo-pro-layout) .editor-category-nav button span{font-size:11px;color:#f4f0fb}
+.workspace:has(.photo-pro-layout) .editor-category-nav button.active{background:linear-gradient(145deg,#482681,#282044);border-color:#a66cff}
+.workspace:has(.photo-pro-layout) .photo-pro-panel .photo-pro-section{grid-area:inspector;display:none;align-self:start;max-height:calc(100vh - 130px);overflow:auto;margin:0;padding:16px;background:#111725;border:1px solid #293044;border-radius:16px;color:#f4f0fb}
+.workspace:has(.photo-pro-layout) .photo-pro-panel .photo-pro-section.mobile-active{display:block}
+.workspace:has(.photo-pro-layout) .pro-section-title{color:#f4f0fb}
+.workspace:has(.photo-pro-layout) .pro-field{color:#c6c1d0}
+.workspace:has(.photo-pro-layout) .pro-field select,.workspace:has(.photo-pro-layout) .pro-field input:not([type=color]),.workspace:has(.photo-pro-layout) .pro-textarea{background:#20283a;color:#f4f0fb;border-color:#39435a}
+.workspace:has(.photo-pro-layout) .pro-button-row button,.workspace:has(.photo-pro-layout) .filter-grid button{background:#20283a;color:#eee8f8;border-color:#39435a}
+.workspace:has(.photo-pro-layout) .photo-pro-panel .privacy-note{display:block;grid-area:inspector;align-self:end;margin-top:12px;background:#111725;color:#aaa7b8;border-color:#293044}
+.workspace:has(.photo-pro-layout) .local-projects{background:#111725;color:#eae5f4;border-color:#293044}
+@media(min-width:1400px){
+ .workspace:has(.photo-pro-layout) .photo-pro-layout{grid-template-columns:250px minmax(0,1fr) 330px;gap:18px}
+ .workspace:has(.photo-pro-layout) .photo-pro-stage{height:clamp(440px,64vh,780px)}
+}
+@media(min-width:601px) and (max-width:1099px){
+ .workspace:has(.photo-pro-layout) .photo-pro-layout{grid-template-columns:175px minmax(0,1fr);grid-template-areas:"tools canvas" "tools inspector";gap:10px}
+ .workspace:has(.photo-pro-layout) .editor-category-nav{grid-row:1/3;grid-template-columns:repeat(2,minmax(0,1fr));padding:8px;gap:6px}
+ .workspace:has(.photo-pro-layout) .editor-category-nav button{min-height:68px}
+ .workspace:has(.photo-pro-layout) .photo-pro-stage{height:52vh;min-height:300px}
+ .workspace:has(.photo-pro-layout) .photo-pro-panel .photo-pro-section{max-height:none;margin-top:10px}
+}
+@media(max-width:600px){
+ html:has(.photo-pro-layout),body:has(.photo-pro-layout){height:auto!important;min-height:100%!important;overflow-x:hidden!important;overflow-y:auto!important}
+ .workspace:has(.photo-pro-layout){height:auto!important;min-height:100dvh!important;overflow:visible!important;display:flex!important;flex-direction:column!important}
+ .workspace:has(.photo-pro-layout) .workspace-header{height:52px;min-height:52px;flex:0 0 52px;padding:0 12px}
+ .workspace:has(.photo-pro-layout) .workspace-content{height:auto!important;min-height:0!important;flex:1 0 auto!important;overflow:visible!important;display:block!important;padding:9px 10px 28px!important}
+ .workspace:has(.photo-pro-layout) .workspace-heading{display:none!important}
+ .workspace:has(.photo-pro-layout) .photo-pro-layout{display:flex!important;flex-direction:column!important;gap:10px!important;min-height:0!important;overflow:visible!important}
+ .workspace:has(.photo-pro-layout) .photo-pro-main{display:flex!important;flex:0 0 auto!important;min-height:0!important;overflow:visible!important}
+ .workspace:has(.photo-pro-layout) .photo-pro-toolbar{order:0;min-height:42px;flex-wrap:nowrap;overflow-x:auto;padding:4px;background:#111725;border:1px solid #293044;border-radius:10px}
+ .workspace:has(.photo-pro-layout) .photo-pro-toolbar button,.workspace:has(.photo-pro-layout) .photo-pro-toolbar .pro-upload{flex:0 0 auto;min-height:34px;padding:7px 9px;font-size:10px}
+ .workspace:has(.photo-pro-layout) .photo-pro-stage{order:1;width:100%;height:34dvh;min-height:190px;max-height:340px;padding:7px;border:1px solid #343c4e;border-radius:12px;overflow:hidden}
+ .workspace:has(.photo-pro-layout) .photo-pro-canvas{max-width:100%;max-height:32dvh;width:auto;height:auto;object-fit:contain}
+ .workspace:has(.photo-pro-layout) .photo-pro-bottom{order:2;min-height:34px;padding:7px 9px;overflow:hidden;white-space:nowrap;border:1px solid #293044;border-top:0}
+ .workspace:has(.photo-pro-layout) .photo-pro-panel{order:1;display:flex!important;flex-direction:column!important;width:100%;max-height:none!important;overflow:visible!important;gap:8px}
+ .workspace:has(.photo-pro-layout) .editor-category-nav{order:0;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:9px;background:#111725;border:1px solid #293044;border-radius:12px;box-shadow:none}
+ .workspace:has(.photo-pro-layout) .editor-category-nav:before{padding-bottom:3px}
+ .workspace:has(.photo-pro-layout) .editor-category-nav button{min-height:62px;border:1px solid #2c3448;border-radius:10px;font-size:10px}
+ .workspace:has(.photo-pro-layout) .editor-category-nav button svg{width:20px;height:20px}
+ .workspace:has(.photo-pro-layout) .editor-category-nav button span{font-size:10px}
+ .workspace:has(.photo-pro-layout) .photo-pro-panel .photo-pro-section{order:1;display:none!important;max-height:none!important;overflow:visible!important;margin:0!important;padding:12px!important;border:1px solid #293044!important;border-radius:12px!important;background:#111725!important}
+ .workspace:has(.photo-pro-layout) .photo-pro-panel .photo-pro-section.mobile-active{display:block!important}
+ .workspace:has(.photo-pro-layout) .photo-pro-panel .privacy-note{display:none!important}
+ .workspace:has(.photo-pro-layout) .photo-pro-main>.status-message,.workspace:has(.photo-pro-layout) .photo-pro-main>.local-projects{display:block!important}
+ .workspace:has(.photo-pro-layout) .local-projects{margin-top:10px}
+ .workspace:has(.photo-pro-layout) .pro-section-title{position:static!important;margin-bottom:10px;font-size:15px}
+ .workspace:has(.photo-pro-layout) .pro-slider{margin:12px 0;font-size:11px}
+ .workspace:has(.photo-pro-layout) .pro-slider input{height:26px;min-height:24px}
+ .workspace:has(.photo-pro-layout) .pro-field{min-height:40px;margin:8px 0;font-size:11px}
+ .workspace:has(.photo-pro-layout) .pro-field select{min-height:38px;font-size:12px}
+ .workspace:has(.photo-pro-layout) .pro-button-row button,.workspace:has(.photo-pro-layout) .filter-grid button{min-height:42px;font-size:11px}
+ .workspace:has(.photo-pro-layout) .filter-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .workspace:has(.photo-pro-layout) .pro-textarea{min-height:70px;font-size:14px}
+ .workspace:has(.photo-pro-layout) .pro-full{min-height:42px;font-size:11px;margin-top:7px}
+ .workspace:has(.photo-pro-layout) .photo-pro-panel .pro-section-title{color:#f4f0fb}
+}
