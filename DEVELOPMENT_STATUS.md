@@ -42,3 +42,10 @@
 3. Test Photo Studio export resolution and cloud-upload size handling.
 4. Add cloud backup to Video, Audio and Voice only after their project data formats are stable.
 5. Continue removing genuinely unused code/dependencies only after checking references and confirming the build.
+
+## PDF Studio capabilities
+
+- PDF Studio supports local preview, original download, browser printing, selected-page extraction, merge, and clockwise rotation of all pages or a selected page range.
+- Page management now also supports deleting selected pages and exporting a reordered copy using a complete page-number sequence. The original input file is never overwritten.
+- Page operations use pdf-lib in the browser. Encrypted, damaged or unusually complex PDFs may not be supported; annotation, compression and signing are not yet implemented.
+- PDF files are limited to 50 MB each and merged input is limited to 100 MB total. Large documents can still consume substantial browser memory.
