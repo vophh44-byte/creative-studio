@@ -79,7 +79,8 @@ export default function PhotoEditor(){
   renderCanvas.width=1;renderCanvas.height=1;
   } catch(error) {
    console.error("Photo preview rendering failed:",error);
-   setMessage("A preview adjustment failed. Your last visible photo is being kept; try undo or reset the last change.");
+   const detail=error instanceof Error?error.message:String(error);
+   setMessage("Preview error: "+detail.slice(0,180)+". Your last good photo is still safe.");
   }
  },[src,settings,strokes]);
  function canvasPoint(e:PointerEvent<HTMLCanvasElement>):Point{const r=e.currentTarget.getBoundingClientRect();return{x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))};}
