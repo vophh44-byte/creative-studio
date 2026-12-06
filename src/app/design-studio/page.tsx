@@ -27,8 +27,8 @@ export default function DesignStudio(){
  const dragRef=useRef<{id:number;startX:number;startY:number;layerX:number;layerY:number}|null>(null);
  const [size,setSize]=useState<SizeKey>("square");\n const [template,setTemplate]=useState<TemplateKey>("editorial");
  const [background,setBackground]=useState("#f3efe7");
- const [layers,setLayers]=useState<Layer[]>(initialLayers);
- const [selected,setSelected]=useState(1);
+ const [layers,setLayers]=useState<Layer[]>(templates.editorial.layers.map(layer=>({...layer})));
+ const [selected,setSelected]=useState(2);
  const [imageName,setImageName]=useState("");
  const [notice,setNotice]=useState("Add text or shapes, select a layer and drag it on the canvas.");
  const active=layers.find(layer=>layer.id===selected);
