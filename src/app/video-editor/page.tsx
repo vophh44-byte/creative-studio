@@ -38,8 +38,9 @@ export default function VideoStudio(){
    if(code!==0)throw new Error("Video encoder returned a non-zero exit code.");
    const data=await engine.readFile("creative-studio-trim.mp4");
    const bytes=typeof data==="string"?new TextEncoder().encode(data):data;
+   const blobBytes=new Uint8Array(bytes.byteLength);blobBytes.set(bytes);
    if(outputObjectUrl.current)URL.revokeObjectURL(outputObjectUrl.current);
-   outputObjectUrl.current=URL.createObjectURL(new Blob([bytes],{type:"video/mp4"}));
+   outputObjectUrl.current=URL.createObjectURL(new Blob([blobBytes.buffer],{type:"video/mp4"}));
    if(mounted.current){setOutputUrl(outputObjectUrl.current);setProgress(100);setMessage("Your trimmed MP4 is ready to download.");}
    await engine.deleteFile("creative-studio-trim.mp4").catch(()=>{});
    await engine.deleteFile(inputName).catch(()=>{});
