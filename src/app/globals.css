@@ -283,3 +283,30 @@
  .editor-category-nav{gap:7px!important;padding:10px!important}
  .editor-category-nav button{min-height:78px!important}
 }
+
+/* Clean home launcher: separate entry points for each dedicated studio */
+.launcher-page{min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#30204f 0%,#111522 42%,#0b0e17 100%);color:#f7f4ff;padding:0 clamp(18px,5vw,76px);display:flex;flex-direction:column}
+.launcher-header{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff16}
+.launcher-brand{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none}
+.launcher-logo{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#9b5cff,#5a2ab4);color:white}
+.launcher-brand strong{display:block;font-size:19px;letter-spacing:.5px}.launcher-brand strong span{color:#b78bff}
+.launcher-brand small{display:block;color:#a8a4b6;font-size:11px;margin-top:3px}
+.launcher-status{display:flex;align-items:center;gap:8px;color:#c8bddc;font-size:12px;border:1px solid #ffffff20;padding:9px 13px;border-radius:999px}
+.launcher-hero{text-align:center;padding:clamp(48px,9vh,94px) 16px 42px}
+.launcher-eyebrow{display:inline-flex;align-items:center;gap:8px;color:#c39aff;font-size:11px;font-weight:800;letter-spacing:2px}
+.launcher-hero h1{font-size:clamp(36px,5.5vw,64px);line-height:1.06;letter-spacing:-2px;margin:19px 0 15px;font-weight:800}
+.launcher-hero h1 span{background:linear-gradient(90deg,#c59bff,#8550ed);background-clip:text;-webkit-background-clip:text;color:transparent}
+.launcher-hero p{max-width:590px;margin:0 auto;color:#aaa7b7;font-size:15px;line-height:1.7}
+.launcher-grid{width:min(1060px,100%);margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.launcher-card{min-height:250px;padding:22px 20px 19px;border:1px solid #ffffff19;border-radius:20px;background:linear-gradient(155deg,#1c2131,#131724);color:inherit;text-decoration:none;display:flex;flex-direction:column;transition:transform .18s ease,border-color .18s ease,background .18s ease}
+.launcher-card:hover{transform:translateY(-4px);border-color:#a66aff;background:linear-gradient(155deg,#29203e,#171b2a)}
+.launcher-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:23px}
+.launcher-card-icon{width:58px;height:58px;border-radius:17px;display:grid;place-items:center;background:#38245b;color:#c49aff}
+.launcher-arrow{color:#8e899d}
+.launcher-tag{color:#a98bd2;font-size:9px;font-weight:800;letter-spacing:1.4px}
+.launcher-card h2{font-size:19px;margin:8px 0}
+.launcher-card p{font-size:12px;line-height:1.65;color:#aaa7b7;margin:0 0 20px}
+.launcher-open{margin-top:auto;display:flex;align-items:center;gap:7px;color:#c69cff;font-size:12px;font-weight:700}
+.launcher-footer{width:min(1060px,100%);margin:48px auto 0;padding:20px 0;border-top:1px solid #ffffff16;display:flex;justify-content:space-between;color:#777487;font-size:10px;letter-spacing:.5px}
+@media(max-width:900px){.launcher-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:680px}.launcher-card{min-height:220px}}
+@media(max-width:520px){.launcher-page{padding:0 16px}.launcher-header{height:70px}.launcher-brand strong{font-size:16px}.launcher-status{font-size:0;padding:9px}.launcher-status svg{width:18px;height:18px}.launcher-hero{padding:46px 0 30px}.launcher-hero h1{font-size:39px;letter-spacing:-1.4px}.launcher-hero p{font-size:13px}.launcher-grid{gap:11px}.launcher-card{padding:16px 14px;min-height:215px;border-radius:16px}.launcher-card-icon{width:48px;height:48px}.launcher-card h2{font-size:16px}.launcher-card p{font-size:11px}.launcher-tag{font-size:8px}.launcher-footer{margin-top:32px;font-size:9px;gap:12px}}
