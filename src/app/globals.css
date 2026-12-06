@@ -81,13 +81,19 @@
   .photo-pro-canvas{max-width:100%;max-height:48vh;touch-action:none}
   .photo-pro-bottom{font-size:10px;padding:10px}
   .photo-pro-panel{width:100%;max-height:none;overflow:visible;border:0;background:transparent}
-  .photo-pro-panel .photo-pro-section{display:none;background:#fbfaf6;border:1px solid #dedbd2;margin-bottom:10px;padding:16px}
-  .photo-pro-panel[data-mobile-active="edit"] [data-mobile-section="edit"],
-  .photo-pro-panel[data-mobile-active="filters"] [data-mobile-section="filters"],
-  .photo-pro-panel[data-mobile-active="draw"] [data-mobile-section="draw"],
-  .photo-pro-panel[data-mobile-active="text"] [data-mobile-section="text"],
-  .photo-pro-panel[data-mobile-active="export"] [data-mobile-section="export"]{display:block}
-  .photo-pro-panel .privacy-note{display:none}
+  .photo-pro-panel .photo-pro-section{display:block;background:#fbfaf6;border:1px solid #dedbd2;margin-bottom:10px;padding:14px}
+  .photo-pro-panel .privacy-note{display:flex}
+  .photo-pro-stage{position:sticky;top:0;z-index:8;min-height:0;height:34vh;max-height:300px;padding:8px;box-shadow:0 5px 16px #24221b12}
+  .photo-pro-canvas{max-height:31vh;max-width:100%;width:auto;height:auto;object-fit:contain}
+  .photo-pro-main{display:contents}
+  .photo-pro-toolbar{position:relative;top:auto;order:0}
+  .photo-pro-stage{order:1}
+  .photo-pro-bottom{order:2}
+  .photo-pro-panel{order:3}
+  .local-projects{order:4}
+  .pro-section-title{position:sticky;top:34vh;background:#fbfaf6;padding:5px 0;z-index:2}
+  .photo-mobile-dock{display:none!important}
+  .workspace-foot{padding-bottom:24px}
   .pro-section-title{font-size:17px;margin-bottom:17px}
   .pro-field{font-size:12px;min-height:42px}
   .pro-field select{font-size:12px;min-height:40px;width:58%}
@@ -106,3 +112,5 @@
   .local-projects{margin-top:12px}
   .workspace-foot{padding-bottom:90px}
 }
+
+@media(max-width:600px){.photo-pro-layout{display:flex;flex-direction:column}.photo-pro-main{display:flex;flex-direction:column}.photo-pro-stage{position:sticky;top:0}.photo-pro-panel{order:3}.photo-pro-section{scroll-margin-top:36vh}.pro-field select{width:62%;max-width:62%}.pro-slider{margin:12px 0}.pro-slider input{height:26px}.pro-button-row{gap:8px}.photo-pro-toolbar{z-index:10;background:#fbfaf6}.photo-pro-stage .upload-panel{min-height:180px}.privacy-note{margin-top:12px}}
