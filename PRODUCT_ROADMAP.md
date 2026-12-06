@@ -11,7 +11,7 @@ Creative Studio is a local-first, modular browser creative suite. Each studio ow
 | Video | Browser preview and FFmpeg.wasm clip trimming/export | Timeline model, multi-clip editing, transitions, captions, audio tracks, proxy/low-memory mode |
 | Audio | Browser playback, trim range, WAV export, IndexedDB projects | Real waveform peaks, non-destructive effects, fade, multi-clip timeline, MP3 export where licensing/encoding permits |
 | Voice | Microphone recording and WebM download | Recording library, trim, noise processing, format compatibility |
-| Graphic Design | Initial canvas designer: preset canvas sizes, background/text colours, title/subtitle, one image, PNG export | Object layers, drag/resize/rotate, shapes, text styling, templates, multi-page projects, SVG/PDF export |
+| Graphic Design | Canvas 2D layer editor, three starter templates, draggable text/shape layers, layer ordering/visibility, colour and size controls, canvas alignment, image placement and PNG export | Resize/rotate handles, multi-page projects, local save/reopen, SVG/PDF export and browser regression tests |
 | PDF | Local PDF preview, browser print and original download | Page thumbnails, reorder, rotate, merge, split, annotate, compress and export |
 
 ## Shared platform systems
