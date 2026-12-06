@@ -18,7 +18,7 @@ npm run dev
 Open http://localhost:3000.
 
 ## Video export notes
-The first export downloads the single-thread FFmpeg WebAssembly engine (roughly 30 MB) from jsDelivr. Encoding runs on the user's device; the selected video is not uploaded to the app. Re-encoding can be slow and memory-intensive, especially on older laptops. The current source-file limit is 500 MB. Browser codec support and available memory vary.
+The first export downloads the single-thread FFmpeg WebAssembly engine (roughly 30 MB) from jsDelivr. Encoding runs on the user's device; the selected video is not uploaded to the app. Re-encoding can be slow and memory-intensive, especially on older laptops. The current source-file limit is 150 MB. Browser codec support and available memory vary.
 
 ## Quality checks
 ```bash
