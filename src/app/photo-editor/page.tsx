@@ -22,7 +22,8 @@ export default function PhotoEditor(){
  const [src,setSrc]=useState(""),[fileName,setFileName]=useState(""),[blob,setBlob]=useState<Blob|null>(null),[projectId,setProjectId]=useState("");
  const [settings,setSettings]=useState<Settings>(DEFAULT),[strokes,setStrokes]=useState<Stroke[]>([]),[brushColor,setBrushColor]=useState("#ffffff"),[brushSize,setBrushSize]=useState(5),[tool,setTool]=useState<"draw"|"text">("draw");
  const [projects,setProjects]=useState<SavedPhotoProject[]>([]),[message,setMessage]=useState("");
- const [exportScale,setExportScale]=useState<1|2|4>(2),[exportQuality,setExportQuality]=useState(96);\n const [mobilePanel,setMobilePanel]=useState<"edit"|"filters"|"draw"|"text"|"export">("edit");
+ const [exportScale,setExportScale]=useState<1|2|4>(2),[exportQuality,setExportQuality]=useState(96);
+ const [mobilePanel,setMobilePanel]=useState<"edit"|"filters"|"draw"|"text"|"export">("edit");
  async function refresh(){try{setProjects(await getProjects());}catch{setMessage("Local project storage is unavailable in this browser.");}}
  useEffect(()=>{void refresh();},[]);
  function remember(){undoStack.current.push({settings:{...settings},strokes:strokes.map(s=>({...s,points:[...s.points]}))});if(undoStack.current.length>30)undoStack.current.shift();redoStack.current=[];}
