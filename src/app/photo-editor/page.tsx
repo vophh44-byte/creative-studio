@@ -95,7 +95,54 @@ export default function PhotoEditor(){
  function openProject(p:SavedPhotoProject){const f=new File([p.blob],p.name,{type:p.blob.type||"image/png"}),u=URL.createObjectURL(f),img=new Image();img.onload=()=>{if(objectUrl.current)URL.revokeObjectURL(objectUrl.current);objectUrl.current=u;imageRef.current=img;setSrc(u);setBlob(p.blob);setFileName(p.name);setProjectId(p.id);setSettings(p.settings||{...DEFAULT,brightness:p.brightness,contrast:p.contrast,saturation:p.saturation,rotation:p.rotation});setStrokes(Array.isArray(p.strokes)?p.strokes.filter((stroke):stroke is Stroke=>!!stroke&&Array.isArray(stroke.points)).map(stroke=>({...stroke,points:stroke.points.filter(point=>!!point&&Number.isFinite(point.x)&&Number.isFinite(point.y))})):[]);undoStack.current=[];redoStack.current=[];setMessage("Project reopened.");};img.onerror=()=>{URL.revokeObjectURL(u);setMessage("Could not open this saved project.");};img.src=u;}
  async function remove(id:string){try{await deleteProject(id);if(projectId===id)setProjectId("");await refresh();setMessage("Saved project deleted.");}catch{setMessage("Could not delete this project.");}}
  function slider(label:string,value:number,min:number,max:number,onChange:(v:number)=>void,suffix="%"){return <label className="pro-slider"><span>{label}<b>{value}{suffix}</b></span><input type="range" min={min} max={max} value={value} onChange={e=>onChange(Number(e.target.value))}/></label>;}
- function exportImage(type:"image/png"|"image/jpeg"|"image/webp"){const c=canvasRef.current;if(!c)return;const requested=exportScale;const safeScale=Math.max(1,Math.min(requested,Math.sqrt(40000000/(c.width*c.height)),12000/c.width,12000/c.height));const out=document.createElement("canvas");out.width=Math.max(1,Math.floor(c.width*safeScale));out.height=Math.max(1,Math.floor(c.height*safeScale));const ctx=out.getContext("2d");if(!ctx){setMessage("HD export is unavailable in this browser.");return;}ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";ctx.drawImage(c,0,0,out.width,out.height);out.toBlob(b=>{if(!b){setMessage("Export failed. Try a smaller output size.");return;}const u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="creative-studio-"+(safeScale>1?Math.round(safeScale*10)/10+"x-hd-":"")+ "edit."+({ "image/png":"png","image/jpeg":"jpg","image/webp":"webp"}[type]);a.click();setTimeout(()=>URL.revokeObjectURL(u),1500);setMessage("Exported "+out.width+" × "+out.height+" px"+(safeScale<requested?" (size safely limited to protect your device)":"")+".");out.width=1;out.height=1;},type,type==="image/png"?undefined:exportQuality/100);}
+ function exportImage(type:"image/png"|"image/jpeg"|"image/webp"){
+  const img=imageRef.current;
+  const preview=canvasRef.current;
+  if(!img||!preview||!img.naturalWidth||!img.naturalHeight)return;
+  const sideways=Math.abs(settings.rotation%180)===90;
+  const baseW=sideways?img.naturalHeight:img.naturalWidth;
+  const baseH=sideways?img.naturalWidth:img.naturalHeight;
+  let w=baseW,h=baseH;
+  const target=ratioValue(settings.crop);
+  if(target){if(w/h>target)w=h*target;else h=w/target;}
+  w=Math.max(1,Math.round(w));h=Math.max(1,Math.round(h));
+  const requested=exportScale;
+  const safeScale=Math.max(1,Math.min(requested,Math.sqrt(40000000/(w*h)),12000/w,12000/h));
+  const out=document.createElement("canvas");
+  out.width=Math.max(1,Math.floor(w*safeScale));
+  out.height=Math.max(1,Math.floor(h*safeScale));
+  const ctx=out.getContext("2d");
+  if(!ctx){setMessage("HD export is unavailable in this browser.");return;}
+  try{
+   const scaleX=out.width/w,scaleY=out.height/h;
+   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
+   ctx.save();
+   ctx.translate(out.width/2+(settings.cropX*out.width/200),out.height/2+(settings.cropY*out.height/200));
+   ctx.scale(settings.flipH?-1:1,settings.flipV?-1:1);
+   ctx.rotate(settings.rotation*Math.PI/180);
+   let filter="brightness("+settings.brightness+"%) contrast("+settings.contrast+"%) saturate("+settings.saturation+"%) blur("+settings.blur+"px) hue-rotate("+settings.hue+"deg)";
+   if(settings.filter==="mono")filter+=" grayscale(1)";
+   if(settings.filter==="sepia"||settings.filter==="vintage")filter+=" sepia(.85)";
+   if(settings.filter==="vivid")filter+=" saturate(1.45) contrast(1.08)";
+   if(settings.filter==="dramatic")filter+=" contrast(1.35) saturate(.85)";
+   if(settings.filter==="cool")filter+=" hue-rotate(12deg) saturate(1.08)";
+   if(settings.filter==="warm")filter+=" sepia(.22) saturate(1.15)";
+   ctx.filter=filter;
+   const zoom=Math.max(100,settings.zoom)/100;
+   const coverScale=Math.max(w/img.naturalWidth,h/img.naturalHeight);
+   const drawW=img.naturalWidth*coverScale*zoom*scaleX;
+   const drawH=img.naturalHeight*coverScale*zoom*scaleY;
+   ctx.drawImage(img,-drawW/2,-drawH/2,drawW,drawH);
+   ctx.restore();
+   if(settings.warmth!==0){ctx.save();ctx.globalAlpha=Math.abs(settings.warmth)/250;ctx.globalCompositeOperation="soft-light";ctx.fillStyle=settings.warmth>0?"#ff9d42":"#579ee8";ctx.fillRect(0,0,out.width,out.height);ctx.restore();}
+   if(settings.vignette>0){const g=ctx.createRadialGradient(out.width/2,out.height/2,Math.min(out.width,out.height)*.18,out.width/2,out.height/2,Math.max(out.width,out.height)*.72);g.addColorStop(0,"#00000000");g.addColorStop(1,"rgba(0,0,0,"+(settings.vignette/100*.78)+")");ctx.fillStyle=g;ctx.fillRect(0,0,out.width,out.height);}
+   const strokeScale=out.width/Math.max(1,preview.width);
+   strokes.forEach(stroke=>{if(!stroke||!Array.isArray(stroke.points)||!stroke.points.length)return;const points=stroke.points.filter(p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y));if(!points.length)return;ctx.save();ctx.strokeStyle=stroke.color||"#ffffff";ctx.lineWidth=(Number.isFinite(stroke.width)?stroke.width:5)*strokeScale;ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();ctx.moveTo(points[0].x*out.width,points[0].y*out.height);points.slice(1).forEach(p=>ctx.lineTo(p.x*out.width,p.y*out.height));ctx.stroke();ctx.restore();});
+   if(settings.text){ctx.save();ctx.fillStyle=settings.textColor;ctx.textAlign="center";ctx.textBaseline=settings.textPosition==="top"?"top":settings.textPosition==="center"?"middle":"bottom";ctx.font=settings.fontStyle+" "+settings.fontWeight+" "+Math.max(1,settings.textSize*scaleX)+"px "+JSON.stringify(settings.fontFamily);ctx.shadowColor="#00000099";ctx.shadowBlur=5*scaleX;const y=settings.textPosition==="top"?out.height*.07:settings.textPosition==="center"?out.height/2:out.height*.93;ctx.fillText(settings.text.slice(0,120),out.width/2,y,out.width*.9);ctx.restore();}
+   const extension={"image/png":"png","image/jpeg":"jpg","image/webp":"webp"}[type];
+   out.toBlob(blob=>{if(!blob){setMessage("Export failed. Try a smaller output size.");out.width=1;out.height=1;return;}const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="creative-studio-"+(safeScale>1?Math.round(safeScale*10)/10+"x-hd-":"")+"edit."+extension;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);setMessage("Exported original-source edit at "+out.width+" × "+out.height+" px"+(safeScale<requested?" (size safely limited to protect your device)":"")+".");out.width=1;out.height=1;},type,type==="image/png"?undefined:exportQuality/100);
+  }catch(error){out.width=1;out.height=1;setMessage(error instanceof Error?"Export failed: "+error.message:"Export failed. Try a smaller output size.");}
+ }
  return <main className="workspace"><header className="workspace-header"><Link href="/" className="back-link"><ArrowLeft size={16}/> Studio</Link><b>CREATIVE <span>STUDIO</span></b><span className="workspace-title">PHOTO STUDIO PRO</span></header><section className="workspace-content"><div className="workspace-heading"><div className="eyebrow">IMAGE WORKSPACE / 01</div><h1>Make every detail yours.</h1><p>A complete browser-based photo editor. Your image stays on this device while you edit.</p></div>
  <div className="photo-pro-layout"><div className="photo-pro-main"><div className="photo-pro-toolbar"><label className="pro-upload"><Upload size={15}/> Open image<input type="file" accept="image/*" onChange={e=>load(e.target.files?.[0])}/></label><button disabled={!src||undoStack.current.length===0} onClick={undo}><Undo2 size={15}/> Undo</button><button disabled={!src||redoStack.current.length===0} onClick={redo}><Redo2 size={15}/> Redo</button><button disabled={!src} onClick={reset}><RotateCcw size={15}/> Reset all</button><div className="preview-zoom-controls" aria-label="Preview zoom"><button type="button" disabled={!src||viewZoom<=50} onClick={()=>setViewZoom(v=>Math.max(50,v-10))} aria-label="Zoom out"><ZoomOut size={15}/></button><span>{viewZoom}%</span><button type="button" disabled={!src||viewZoom>=200} onClick={()=>setViewZoom(v=>Math.min(200,v+10))} aria-label="Zoom in"><ZoomIn size={15}/></button><button type="button" disabled={!src} onClick={()=>setViewZoom(100)} aria-label="Fit image to preview"><Maximize2 size={14}/> Fit</button></div></div>
  <div className="photo-pro-stage">{src?<div className="crop-interaction-frame" style={{transform:`scale(${viewZoom/100})`,touchAction:"none"}} onPointerDown={cropPointerDown} onPointerMove={cropPointerMove} onPointerUp={cropPointerUp} onPointerCancel={cropPointerUp}><canvas ref={canvasRef} className="photo-pro-canvas" onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp} style={{cursor:tool==="draw"?"crosshair":"default",touchAction:"none"}}/>{activeCategory==="crop"&&<div className="crop-touch-overlay" aria-label="Drag the crop frame to reposition; drag handles to resize"><span className="crop-handle crop-handle-corner top-left" data-crop-handle="top-left"/><span className="crop-handle crop-handle-corner top-right" data-crop-handle="top-right"/><span className="crop-handle crop-handle-corner bottom-left" data-crop-handle="bottom-left"/><span className="crop-handle crop-handle-corner bottom-right" data-crop-handle="bottom-right"/><span className="crop-handle crop-handle-edge top" data-crop-handle="top"/><span className="crop-handle crop-handle-edge bottom" data-crop-handle="bottom"/><span className="crop-handle crop-handle-edge left" data-crop-handle="left"/><span className="crop-handle crop-handle-edge right" data-crop-handle="right"/><span className="crop-frame-instruction">Drag inside to move · drag handles to resize</span></div>}</div>:<label className="upload-panel"><input type="file" accept="image/*" onChange={e=>load(e.target.files?.[0])}/><span className="upload-icon"><Upload/></span><strong>Choose an image</strong><small>JPG, PNG, WebP · up to 40 megapixels</small></label>}</div>
