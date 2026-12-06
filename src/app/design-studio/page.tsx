@@ -2,73 +2,101 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Download, ImagePlus, Type, Square, Trash2 } from "lucide-react";
+import { ArrowLeft, Download, ImagePlus, Type, Square, Trash2, Plus, Layers, ChevronUp, ChevronDown } from "lucide-react";
 
 type SizeKey = "square" | "story" | "landscape";
-const sizes: Record<SizeKey,{label:string;width:number;height:number}> = {
-  square:{label:"Square · 1080 × 1080",width:1080,height:1080},
-  story:{label:"Story · 1080 × 1920",width:1080,height:1920},
-  landscape:{label:"Landscape · 1920 × 1080",width:1920,height:1080},
+type Layer = { id:number; name:string; kind:"text"|"shape"; text:string; x:number; y:number; width:number; height:number; color:string; fontSize:number; visible:boolean };
+const sizes:Record<SizeKey,{label:string;width:number;height:number}> = {
+ square:{label:"Square · 1080 × 1080",width:1080,height:1080},
+ story:{label:"Story · 1080 × 1920",width:1080,height:1920},
+ landscape:{label:"Landscape · 1920 × 1080",width:1920,height:1080},
 };
+const initialLayers:Layer[]=[
+ {id:1,name:"Main heading",kind:"text",text:"Make something\nwonderful.",x:86,y:390,width:820,height:260,color:"#20251f",fontSize:88,visible:true},
+ {id:2,name:"Accent bar",kind:"shape",text:"",x:86,y:315,width:130,height:12,color:"#b49a62",fontSize:0,visible:true},
+ {id:3,name:"Subtitle",kind:"text",text:"YOUR NEXT BIG IDEA STARTS HERE",x:86,y:730,width:820,height:50,color:"#20251f",fontSize:24,visible:true},
+ {id:4,name:"Studio signature",kind:"text",text:"CREATIVE STUDIO",x:86,y:970,width:820,height:40,color:"#20251f",fontSize:20,visible:true},
+];
 
 export default function DesignStudio(){
-  const canvasRef=useRef<HTMLCanvasElement>(null);
-  const imageRef=useRef<HTMLImageElement|null>(null);
-  const imageUrlRef=useRef("");
-  useEffect(()=>()=>{if(imageUrlRef.current)URL.revokeObjectURL(imageUrlRef.current);},[]);
-  const [size,setSize]=useState<SizeKey>("square");
-  const [background,setBackground]=useState("#f3efe7");
-  const [title,setTitle]=useState("Make something\nwonderful.");
-  const [subtitle,setSubtitle]=useState("YOUR NEXT BIG IDEA STARTS HERE");
-  const [ink,setInk]=useState("#20251f");
-  const [accent,setAccent]=useState("#b49a62");
-  const [fontSize,setFontSize]=useState(88);
-  const [imageName,setImageName]=useState("");
-  const [notice,setNotice]=useState("Your design is stored in this browser until you export it.");
+ const canvasRef=useRef<HTMLCanvasElement>(null);
+ const imageRef=useRef<HTMLImageElement|null>(null);
+ const imageUrlRef=useRef("");
+ const nextId=useRef(5);
+ const dragRef=useRef<{id:number;startX:number;startY:number;layerX:number;layerY:number}|null>(null);
+ const [size,setSize]=useState<SizeKey>("square");
+ const [background,setBackground]=useState("#f3efe7");
+ const [layers,setLayers]=useState<Layer[]>(initialLayers);
+ const [selected,setSelected]=useState(1);
+ const [imageName,setImageName]=useState("");
+ const [notice,setNotice]=useState("Add text or shapes, select a layer and drag it on the canvas.");
+ const active=layers.find(layer=>layer.id===selected);
+ const dims=sizes[size];
 
-  useEffect(()=>{
-    const canvas=canvasRef.current;if(!canvas)return;
-    const {width,height}=sizes[size];canvas.width=width;canvas.height=height;
-    const ctx=canvas.getContext("2d");if(!ctx)return;
-    ctx.fillStyle=background;ctx.fillRect(0,0,width,height);
-    ctx.fillStyle=accent;ctx.fillRect(width*.08,height*.12,width*.12,12);
-    if(imageRef.current){
-      const img=imageRef.current;const scale=Math.min(width*.48/img.width,height*.48/img.height);
-      const w=img.width*scale,h=img.height*scale;ctx.drawImage(img,width-w-width*.08,height*.2,w,h);
-    }
-    ctx.fillStyle=ink;ctx.textBaseline="top";ctx.font=`700 ${fontSize}px Arial, sans-serif`;
-    const lines=title.split("\n");let y=height*.36;
-    for(const line of lines){ctx.fillText(line,width*.08,y,width*.78);y+=fontSize*1.16;}
-    ctx.fillStyle=accent;ctx.fillRect(width*.08,y+28,width*.18,8);
-    ctx.fillStyle=ink;ctx.font="600 24px Arial, sans-serif";ctx.fillText(subtitle.toUpperCase(),width*.08,y+65,width*.78);
-    ctx.font="20px Arial, sans-serif";ctx.globalAlpha=.65;ctx.fillText("CREATIVE STUDIO",width*.08,height*.91);ctx.globalAlpha=1;
-  },[size,background,title,subtitle,ink,accent,fontSize,imageName]);
+ useEffect(()=>()=>{if(imageUrlRef.current)URL.revokeObjectURL(imageUrlRef.current);},[]);
+ useEffect(()=>{
+  const canvas=canvasRef.current;if(!canvas)return;
+  canvas.width=dims.width;canvas.height=dims.height;
+  const ctx=canvas.getContext("2d");if(!ctx)return;
+  ctx.fillStyle=background;ctx.fillRect(0,0,dims.width,dims.height);
+  if(imageRef.current){const img=imageRef.current;const scale=Math.min(dims.width*.46/img.width,dims.height*.36/img.height);const w=img.width*scale,h=img.height*scale;ctx.drawImage(img,dims.width-w-dims.width*.07,dims.height*.19,w,h);}
+  [...layers].reverse().forEach(layer=>{
+   if(!layer.visible)return;
+   if(layer.kind==="shape"){ctx.fillStyle=layer.color;ctx.fillRect(layer.x,layer.y,layer.width,layer.height);return;}
+   ctx.fillStyle=layer.color;ctx.textBaseline="top";ctx.font=`700 ${layer.fontSize}px Arial, sans-serif`;
+   const lines=layer.text.split("\n");lines.forEach((line,index)=>ctx.fillText(line,layer.x,layer.y+index*layer.fontSize*1.16,layer.width));
+  });
+  if(active&&active.visible){
+   ctx.save();ctx.strokeStyle="#5278d6";ctx.lineWidth=Math.max(2,dims.width/540);ctx.setLineDash([10,7]);
+   const h=active.kind==="text"?Math.max(active.height,active.text.split("\n").length*active.fontSize*1.16):active.height;
+   ctx.strokeRect(active.x-5,active.y-5,active.width+10,h+10);ctx.restore();
+  }
+ },[size,background,layers,selected,imageName]);
 
-  function addImage(file?:File){if(!file)return;if(!file.type.startsWith("image/")){setNotice("Please choose an image file.");return;}if(file.size>20*1024*1024){setNotice("Choose an image under 20 MB for smooth editing.");return;}if(imageUrlRef.current)URL.revokeObjectURL(imageUrlRef.current);const url=URL.createObjectURL(file);imageUrlRef.current=url;const img=new Image();img.onload=()=>{imageRef.current=img;setImageName(file.name);setNotice("Image added to your design.");};img.onerror=()=>{URL.revokeObjectURL(url);setNotice("This image could not be opened.");};img.src=url;}
-  function exportPng(){const c=canvasRef.current;if(!c)return;c.toBlob(blob=>{if(!blob){setNotice("Could not export this design.");return;}const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=`creative-studio-${size}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);setNotice("PNG design exported.");},"image/png");}
-  function clearImage(){imageRef.current=null;if(imageUrlRef.current)URL.revokeObjectURL(imageUrlRef.current);imageUrlRef.current="";setImageName("");setNotice("Image removed.");}
-  return <main className="workspace">
-    <header className="workspace-header"><Link href="/" className="back-link"><ArrowLeft size={16}/> Studio</Link><b>CREATIVE <span>STUDIO</span></b><span className="workspace-title">GRAPHIC DESIGN</span></header>
-    <section className="workspace-content">
-      <div className="workspace-heading"><div className="eyebrow">DESIGN WORKSPACE / 05</div><h1>Design your next idea.</h1><p>Create simple posters, social graphics and thumbnails. Your design is rendered locally in this browser.</p></div>
-      <div className="design-studio-layout">
-        <aside className="trim-panel design-controls">
-          <label className="quality-select">CANVAS SIZE<select value={size} onChange={e=>setSize(e.target.value as SizeKey)}>{Object.entries(sizes).map(([key,v])=><option key={key} value={key}>{v.label}</option>)}</select></label>
-          <label className="quality-select">BACKGROUND<input type="color" value={background} onChange={e=>setBackground(e.target.value)}/></label>
-          <label className="quality-select">TEXT COLOUR<input type="color" value={ink} onChange={e=>setInk(e.target.value)}/></label>
-          <label className="quality-select">ACCENT COLOUR<input type="color" value={accent} onChange={e=>setAccent(e.target.value)}/></label>
-          <label className="quality-select"><Type size={14}/> TITLE<textarea value={title} onChange={e=>setTitle(e.target.value)} rows={3}/></label>
-          <label className="quality-select">TITLE SIZE · {fontSize}px<input type="range" min="36" max="150" value={fontSize} onChange={e=>setFontSize(Number(e.target.value))}/></label>
-          <label className="quality-select">SUBTITLE<input value={subtitle} onChange={e=>setSubtitle(e.target.value)}/></label>
-          <label className="small-upload"><ImagePlus size={15}/> Add image<input type="file" accept="image/*" onChange={e=>addImage(e.target.files?.[0])}/></label>
-          {imageName&&<button className="light-action" onClick={clearImage}><Trash2 size={14}/> Remove {imageName}</button>}
-          <button className="dark-action" onClick={exportPng}><Download size={15}/> Export PNG</button>
-        </aside>
-        <div className="design-canvas-wrap"><div className="design-canvas-inner"><canvas ref={canvasRef} aria-label="Design preview"/></div><p>{sizes[size].width} × {sizes[size].height} px · PNG export</p></div>
-      </div>
-      <p role="status" className="status-message">{notice}</p>
-      <aside className="privacy-note"><Square size={17}/><div><b>Local design workspace</b><p>Images and design settings stay in this browser. This first version supports text, colours, one image and PNG export; layers, templates and multi-page documents are planned next.</p></div></aside>
-    </section>
-    <footer className="workspace-foot">LOCAL-FIRST WORKSPACE · YOUR MEDIA STAYS IN THIS BROWSER</footer>
-  </main>;
+ function updateActive(patch:Partial<Layer>){setLayers(current=>current.map(layer=>layer.id===selected?{...layer,...patch}:layer));}
+ function addText(){const id=nextId.current++;setLayers(current=>[...current,{id,name:"Text layer",kind:"text",text:"New text",x:90,y:Math.round(dims.height*.48),width:850,height:90,color:"#20251f",fontSize:64,visible:true}]);setSelected(id);setNotice("Text layer added. Edit its content and drag it into position.");}
+ function addShape(){const id=nextId.current++;setLayers(current=>[...current,{id,name:"Rectangle",kind:"shape",text:"",x:100,y:Math.round(dims.height*.55),width:260,height:28,color:"#b49a62",fontSize:0,visible:true}]);setSelected(id);setNotice("Rectangle layer added. Drag it to reposition.");}
+ function addImage(file?:File){if(!file)return;if(!file.type.startsWith("image/")){setNotice("Please choose an image file.");return;}if(file.size>20*1024*1024){setNotice("Choose an image under 20 MB for smooth editing.");return;}if(imageUrlRef.current)URL.revokeObjectURL(imageUrlRef.current);const url=URL.createObjectURL(file);imageUrlRef.current=url;const img=new Image();img.onload=()=>{imageRef.current=img;setImageName(file.name);setNotice("Image added. It is placed on the right side of the canvas.");};img.onerror=()=>{URL.revokeObjectURL(url);setNotice("This image could not be opened.");};img.src=url;}
+ function clearImage(){imageRef.current=null;if(imageUrlRef.current)URL.revokeObjectURL(imageUrlRef.current);imageUrlRef.current="";setImageName("");setNotice("Image removed.");}
+ function pointerDown(event:React.PointerEvent<HTMLCanvasElement>){
+  const canvas=canvasRef.current;if(!canvas)return;const rect=canvas.getBoundingClientRect();const x=(event.clientX-rect.left)*dims.width/rect.width,y=(event.clientY-rect.top)*dims.height/rect.height;
+  const hit=[...layers].reverse().find(layer=>layer.visible&&x>=layer.x-10&&x<=layer.x+layer.width+10&&y>=layer.y-10&&y<=layer.y+(layer.kind==="text"?Math.max(layer.height,layer.text.split("\n").length*layer.fontSize*1.16):layer.height)+10);
+  if(hit){setSelected(hit.id);dragRef.current={id:hit.id,startX:x,startY:y,layerX:hit.x,layerY:hit.y};event.currentTarget.setPointerCapture(event.pointerId);}
+ }
+ function pointerMove(event:React.PointerEvent<HTMLCanvasElement>){const drag=dragRef.current;if(!drag)return;const canvas=canvasRef.current;if(!canvas)return;const rect=canvas.getBoundingClientRect();const x=(event.clientX-rect.left)*dims.width/rect.width,y=(event.clientY-rect.top)*dims.height/rect.height;setLayers(current=>current.map(layer=>layer.id===drag.id?{...layer,x:Math.max(0,Math.min(dims.width-layer.width,drag.layerX+x-drag.startX)),y:Math.max(0,Math.min(dims.height-layer.height,drag.layerY+y-drag.startY))}:layer));}
+ function pointerUp(){dragRef.current=null;}
+ function removeLayer(){setLayers(current=>current.filter(layer=>layer.id!==selected));setSelected(layers.find(layer=>layer.id!==selected)?.id??0);setNotice("Layer removed.");}
+ function moveLayer(direction:-1|1){const index=layers.findIndex(layer=>layer.id===selected);const target=index+direction;if(index<0||target<0||target>=layers.length)return;setLayers(current=>{const copy=[...current];[copy[index],copy[target]]=[copy[target],copy[index]];return copy;});}
+ function exportPng(){const canvas=canvasRef.current;if(!canvas)return;const ctx=canvas.getContext("2d");if(!ctx)return;const render=()=>{ctx.clearRect(0,0,dims.width,dims.height);ctx.fillStyle=background;ctx.fillRect(0,0,dims.width,dims.height);if(imageRef.current){const img=imageRef.current;const scale=Math.min(dims.width*.46/img.width,dims.height*.36/img.height);const w=img.width*scale,h=img.height*scale;ctx.drawImage(img,dims.width-w-dims.width*.07,dims.height*.19,w,h);} [...layers].reverse().forEach(layer=>{if(!layer.visible)return;if(layer.kind==="shape"){ctx.fillStyle=layer.color;ctx.fillRect(layer.x,layer.y,layer.width,layer.height);}else{ctx.fillStyle=layer.color;ctx.textBaseline="top";ctx.font=`700 ${layer.fontSize}px Arial, sans-serif`;layer.text.split("\n").forEach((line,index)=>ctx.fillText(line,layer.x,layer.y+index*layer.fontSize*1.16,layer.width));}});};render();canvas.toBlob(blob=>{if(!blob){setNotice("Could not export this design.");return;}const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=`creative-studio-${size}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);setNotice("PNG exported without editor selection outlines.");}, "image/png");}
+ return <main className="workspace">
+  <header className="workspace-header"><Link href="/" className="back-link"><ArrowLeft size={16}/> Studio</Link><b>CREATIVE <span>STUDIO</span></b><span className="workspace-title">GRAPHIC DESIGN</span></header>
+  <section className="workspace-content">
+   <div className="workspace-heading"><div className="eyebrow">DESIGN WORKSPACE / 05</div><h1>Design your next idea.</h1><p>Create posters, social graphics and thumbnails with movable text and shape layers. Everything is rendered locally in this browser.</p></div>
+   <div className="design-studio-layout design-layer-layout">
+    <aside className="trim-panel design-controls">
+     <label className="quality-select">CANVAS SIZE<select value={size} onChange={e=>setSize(e.target.value as SizeKey)}>{Object.entries(sizes).map(([key,value])=><option key={key} value={key}>{value.label}</option>)}</select></label>
+     <label className="quality-select">BACKGROUND<input type="color" value={background} onChange={e=>setBackground(e.target.value)}/></label>
+     <div className="design-add-row"><button className="light-action" onClick={addText}><Type size={14}/> Add text</button><button className="light-action" onClick={addShape}><Plus size={14}/> Add shape</button></div>
+     <label className="small-upload"><ImagePlus size={15}/> Add image<input type="file" accept="image/*" onChange={e=>addImage(e.target.files?.[0])}/></label>
+     {imageName&&<button className="light-action" onClick={clearImage}><Trash2 size={14}/> Remove image</button>}
+     <div className="layer-list"><div className="layer-list-heading"><Layers size={15}/> LAYERS <span>{layers.length}</span></div>
+      {layers.map(layer=><button key={layer.id} className={`layer-item ${selected===layer.id?"selected":""}`} onClick={()=>setSelected(layer.id)}><span>{layer.kind==="text"?<Type size={14}/>:<Square size={14}/>} {layer.name}</span><span>{layer.visible?"Visible":"Hidden"}</span></button>)}
+     </div>
+     {active&&<div className="layer-properties"><b>SELECTED LAYER</b>
+      <label className="quality-select">NAME<input value={active.name} onChange={e=>updateActive({name:e.target.value})}/></label>
+      {active.kind==="text"&&<><label className="quality-select">TEXT<textarea value={active.text} onChange={e=>updateActive({text:e.target.value})} rows={3}/></label><label className="quality-select">FONT SIZE · {active.fontSize}px<input type="range" min="16" max="180" value={active.fontSize} onChange={e=>updateActive({fontSize:Number(e.target.value)})}/></label></>}
+      <label className="quality-select">COLOUR<input type="color" value={active.color} onChange={e=>updateActive({color:e.target.value})}/></label>
+      {active.kind==="shape"&&<><label className="quality-select">WIDTH · {active.width}px<input type="range" min="20" max={dims.width} value={active.width} onChange={e=>updateActive({width:Number(e.target.value)})}/></label><label className="quality-select">HEIGHT · {active.height}px<input type="range" min="4" max={Math.min(500,dims.height)} value={active.height} onChange={e=>updateActive({height:Number(e.target.value)})}/></label></>}
+      <div className="design-add-row"><button className="light-action" onClick={()=>moveLayer(-1)} title="Move layer backward"><ChevronDown size={14}/> Back</button><button className="light-action" onClick={()=>moveLayer(1)} title="Move layer forward"><ChevronUp size={14}/> Forward</button></div>
+      <button className="light-action" onClick={()=>updateActive({visible:!active.visible})}>{active.visible?"Hide layer":"Show layer"}</button><button className="light-action" onClick={removeLayer}><Trash2 size={14}/> Delete layer</button>
+     </div>}
+     <button className="dark-action" onClick={exportPng}><Download size={15}/> Export PNG</button>
+    </aside>
+    <div className="design-canvas-wrap"><div className="design-canvas-inner"><canvas ref={canvasRef} aria-label="Design preview. Select and drag a layer to move it." onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}/></div><p>{dims.width} × {dims.height} px · Drag layers to reposition · PNG export</p></div>
+   </div>
+   <p role="status" className="status-message">{notice}</p>
+   <aside className="privacy-note"><Square size={17}/><div><b>Local design workspace</b><p>Movable text and rectangle layers, layer ordering, visibility, colour controls, image placement and PNG export are available. Templates, resizing handles, multi-page documents and project saving are still to come.</p></div></aside>
+  </section>
+  <footer className="workspace-foot">LOCAL-FIRST WORKSPACE · YOUR MEDIA STAYS IN THIS BROWSER</footer>
+ </main>;
 }
