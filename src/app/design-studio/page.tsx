@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Download, ImagePlus, Type, Square, Circle, Trash2 } from "lucide-react";
+import { ArrowLeft, Download, ImagePlus, Type, Square, Trash2 } from "lucide-react";
 
 type SizeKey = "square" | "story" | "landscape";
 const sizes: Record<SizeKey,{label:string;width:number;height:number}> = {
@@ -13,7 +13,7 @@ const sizes: Record<SizeKey,{label:string;width:number;height:number}> = {
 
 export default function DesignStudio(){
   const canvasRef=useRef<HTMLCanvasElement>(null);
-  const imageRef=useRef<HTMLImageElement|null>(null);
+  const imageRef=useRef<HTMLImageElement|null>(null);\n  const imageUrlRef=useRef("");\n  useEffect(()=>()=>{if(imageUrlRef.current)URL.revokeObjectURL(imageUrlRef.current);},[]);
   const [size,setSize]=useState<SizeKey>("square");
   const [background,setBackground]=useState("#f3efe7");
   const [title,setTitle]=useState("Make something\nwonderful.");
@@ -42,9 +42,9 @@ export default function DesignStudio(){
     ctx.font="20px Arial, sans-serif";ctx.globalAlpha=.65;ctx.fillText("CREATIVE STUDIO",width*.08,height*.91);ctx.globalAlpha=1;
   },[size,background,title,subtitle,ink,accent,fontSize,imageName]);
 
-  function addImage(file?:File){if(!file)return;if(!file.type.startsWith("image/")){setNotice("Please choose an image file.");return;}if(file.size>20*1024*1024){setNotice("Choose an image under 20 MB for smooth editing.");return;}const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{imageRef.current=img;setImageName(file.name);setNotice("Image added to your design.");};img.onerror=()=>{URL.revokeObjectURL(url);setNotice("This image could not be opened.");};img.src=url;}
+  function addImage(file?:File){if(!file)return;if(!file.type.startsWith("image/")){setNotice("Please choose an image file.");return;}if(file.size>20*1024*1024){setNotice("Choose an image under 20 MB for smooth editing.");return;}if(imageUrlRef.current)URL.revokeObjectURL(imageUrlRef.current);const url=URL.createObjectURL(file);imageUrlRef.current=url;const img=new Image();img.onload=()=>{imageRef.current=img;setImageName(file.name);setNotice("Image added to your design.");};img.onerror=()=>{URL.revokeObjectURL(url);setNotice("This image could not be opened.");};img.src=url;}
   function exportPng(){const c=canvasRef.current;if(!c)return;c.toBlob(blob=>{if(!blob){setNotice("Could not export this design.");return;}const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=`creative-studio-${size}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);setNotice("PNG design exported.");},"image/png");}
-  function clearImage(){imageRef.current=null;setImageName("");setNotice("Image removed.");}
+  function clearImage(){imageRef.current=null;if(imageUrlRef.current)URL.revokeObjectURL(imageUrlRef.current);imageUrlRef.current="";setImageName("");setNotice("Image removed.");}
   return <main className="workspace">
     <header className="workspace-header"><Link href="/" className="back-link"><ArrowLeft size={16}/> Studio</Link><b>CREATIVE <span>STUDIO</span></b><span className="workspace-title">GRAPHIC DESIGN</span></header>
     <section className="workspace-content">
