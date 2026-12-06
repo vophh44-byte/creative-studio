@@ -40,6 +40,7 @@ export default function PhotoEditor(){
   w=Math.max(1,Math.round(w));h=Math.max(1,Math.round(h));canvas.width=w;canvas.height=h;
   const ctx=canvas.getContext("2d");if(!ctx)return;ctx.clearRect(0,0,w,h);
   const zoom=Math.max(100,settings.zoom)/100;
+  const coverScale=Math.max(w/img.naturalWidth,h/img.naturalHeight);
   ctx.save();ctx.translate(w/2+(settings.cropX*w/200),h/2+(settings.cropY*h/200));ctx.scale(settings.flipH?-1:1,settings.flipV?-1:1);ctx.rotate(settings.rotation*Math.PI/180);
   let filter="brightness("+settings.brightness+"%) contrast("+settings.contrast+"%) saturate("+settings.saturation+"%) blur("+settings.blur+"px) hue-rotate("+settings.hue+"deg)";
   if(settings.filter==="mono")filter+=" grayscale(1)";
@@ -49,7 +50,7 @@ export default function PhotoEditor(){
   if(settings.filter==="cool")filter+=" hue-rotate(12deg) saturate(1.08)";
   if(settings.filter==="warm")filter+=" sepia(.22) saturate(1.15)";
   ctx.filter=filter;
-  const drawW=img.naturalWidth*zoom,drawH=img.naturalHeight*zoom;
+  const drawW=img.naturalWidth*coverScale*zoom,drawH=img.naturalHeight*coverScale*zoom;
   ctx.drawImage(img,-drawW/2,-drawH/2,drawW,drawH);
   ctx.restore();
   if(settings.warmth!==0){ctx.save();ctx.globalAlpha=Math.abs(settings.warmth)/250;ctx.globalCompositeOperation="soft-light";ctx.fillStyle=settings.warmth>0?"#ff9d42":"#579ee8";ctx.fillRect(0,0,w,h);ctx.restore();}
