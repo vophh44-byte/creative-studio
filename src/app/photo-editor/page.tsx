@@ -47,7 +47,7 @@ export default function PhotoEditor(){
   if(settings.filter==="cool")filter+=" hue-rotate(12deg) saturate(1.08)";
   if(settings.filter==="warm")filter+=" sepia(.22) saturate(1.15)";
   ctx.filter=filter;
-  const drawW=baseW,drawH=baseH;
+  const drawW=baseW*zoom,drawH=baseH*zoom;
   ctx.drawImage(img,-drawW/2,-drawH/2);
   ctx.restore();
   if(settings.warmth!==0){ctx.save();ctx.globalAlpha=Math.abs(settings.warmth)/250;ctx.globalCompositeOperation="soft-light";ctx.fillStyle=settings.warmth>0?"#ff9d42":"#579ee8";ctx.fillRect(0,0,w,h);ctx.restore();}
