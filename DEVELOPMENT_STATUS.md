@@ -54,6 +54,6 @@
 ## Graphic Design Studio capabilities
 
 - Graphic Design Studio uses a lightweight Canvas 2D layer editor with text and rectangle layers, drag positioning, visibility, layer ordering, colour and size controls, image placement and PNG export.
-- Three editable starter templates are available: editorial poster (square), social story (vertical) and video thumbnail (landscape). Users can align the selected layer to the left/centre/right or top/middle/bottom of the canvas.
+- Three editable starter templates are available: editorial poster (square), social story (vertical) and video thumbnail (landscape). Users can align the selected layer to the left/centre/right or top/middle/bottom of the canvas. Projects can be exported as versioned `.cstudio` JSON files and reopened locally; embedded source images are included in the project file. Opening validates the format, version, layer data and embedded image before replacing the current design.
 - PNG export renders multiline text consistently and excludes editor selection outlines. Templates replace the current design and clear the placed image; the original image file is not modified.
-- Object resize handles, rotation, multi-page documents, project save/reopen and SVG/PDF export are not implemented yet. Browser interaction and export fidelity still require real-device testing.
+- Object resize handles, rotation, multi-page documents and SVG/PDF export are not implemented yet. Browser interaction and export fidelity still require real-device testing.
