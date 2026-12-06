@@ -794,3 +794,20 @@ html body main.workspace:has(.photo-pro-layout) .photo-pro-main .photo-pro-stage
   border-color:#66748a!important;
   color:#d8c1ff!important;
 }
+\n
+/* Graphic Design and PDF Studio foundations */
+.design-studio-layout{display:grid;grid-template-columns:minmax(250px,320px) minmax(0,1fr);gap:20px;align-items:start}
+.design-controls{display:flex;flex-direction:column;gap:15px}
+.design-controls .quality-select{display:flex;flex-direction:column;gap:8px}
+.design-controls input:not([type=range]):not([type=file]),.design-controls textarea{width:100%;border:1px solid #d9ded7;border-radius:9px;padding:9px;background:#f8faf7;color:#202820}
+.design-controls input[type=color]{height:42px;padding:4px}
+.design-controls textarea{resize:vertical;min-height:86px}
+.design-canvas-wrap{min-width:0;padding:20px;border:1px solid rgba(255,255,255,.12);border-radius:16px;background:#171e2b}
+.design-canvas-inner{display:flex;align-items:center;justify-content:center;min-height:440px;max-height:75vh;overflow:auto;background:#242d3b;border-radius:12px;padding:18px}
+.design-canvas-inner canvas{display:block;width:auto;height:auto;max-width:100%;max-height:68vh;object-fit:contain;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.design-canvas-wrap>p{margin:12px 0 0;color:#aeb8c8;font-size:12px;text-align:center}
+.pdf-upload{max-width:760px;margin:0 auto}
+.pdf-preview{height:min(78vh,900px);min-height:520px;border:1px solid #394253;border-radius:14px;overflow:hidden;background:#202635}
+.pdf-preview iframe{width:100%;height:100%;border:0;background:#fff}
+.pdf-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media(max-width:800px){.design-studio-layout{grid-template-columns:1fr}.design-canvas-inner{min-height:300px}.pdf-preview{min-height:420px}}
