@@ -19,7 +19,7 @@ export default function VideoStudio(){
   const engine=new FFmpeg() as unknown as FfmpegInstance;
   engine.on("progress",({progress:p})=>{if(mounted.current)setProgress(Math.max(0,Math.min(99,Math.round(p*100))));});
   const base="https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd";
-  await engine.load({coreURL:await toBlobURL(base+"/ffmpeg-core.js","text/javascript"),wasmURL:await toBlobURL(base+"/ffmpeg-core.wasm","application/wasm")});
+  try{await engine.load({coreURL:await toBlobURL(base+"/ffmpeg-core.js","text/javascript"),wasmURL:await toBlobURL(base+"/ffmpeg-core.wasm","application/wasm")});}catch(error){engine.terminate();throw new Error("The video engine could not load. Check your connection and try again.");}
   ffmpeg.current=engine;setCoreReady(true);return engine;
  }
  async function exportClip(){
