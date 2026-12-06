@@ -13,7 +13,9 @@ const sizes: Record<SizeKey,{label:string;width:number;height:number}> = {
 
 export default function DesignStudio(){
   const canvasRef=useRef<HTMLCanvasElement>(null);
-  const imageRef=useRef<HTMLImageElement|null>(null);\n  const imageUrlRef=useRef("");\n  useEffect(()=>()=>{if(imageUrlRef.current)URL.revokeObjectURL(imageUrlRef.current);},[]);
+  const imageRef=useRef<HTMLImageElement|null>(null);
+  const imageUrlRef=useRef("");
+  useEffect(()=>()=>{if(imageUrlRef.current)URL.revokeObjectURL(imageUrlRef.current);},[]);
   const [size,setSize]=useState<SizeKey>("square");
   const [background,setBackground]=useState("#f3efe7");
   const [title,setTitle]=useState("Make something\nwonderful.");
