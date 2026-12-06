@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Download, ImagePlus, Type, Square, Trash2, Plus, Layers, ChevronUp, ChevronDown } from "lucide-react";
+import { ArrowLeft, Download, ImagePlus, Type, Square, Trash2, Plus, Layers, ChevronUp, ChevronDown, Save, FolderOpen } from "lucide-react";
 
 type SizeKey = "square" | "story" | "landscape";
 type TemplateKey = "editorial" | "story" | "thumbnail";
@@ -35,6 +35,7 @@ const templates:Record<TemplateKey,{label:string;size:SizeKey;background:string;
 
 export default function DesignStudio(){
  const canvasRef=useRef<HTMLCanvasElement>(null);
+ const projectInputRef=useRef<HTMLInputElement>(null);
  const imageRef=useRef<HTMLImageElement|null>(null);
  const imageUrlRef=useRef("");
  const nextId=useRef(5);
@@ -85,6 +86,54 @@ export default function DesignStudio(){
  function pointerUp(){dragRef.current=null;}
  function removeLayer(){setLayers(current=>current.filter(layer=>layer.id!==selected));setSelected(layers.find(layer=>layer.id!==selected)?.id??0);setNotice("Layer removed.");}
  function moveLayer(direction:-1|1){const index=layers.findIndex(layer=>layer.id===selected);const target=index+direction;if(index<0||target<0||target>=layers.length)return;setLayers(current=>{const copy=[...current];[copy[index],copy[target]]=[copy[target],copy[index]];return copy;});}
+ async function saveProject(){
+  try{
+   let imageData:string|undefined;
+   if(imageUrlRef.current){
+    const blob=await (await fetch(imageUrlRef.current)).blob();
+    if(blob.size>20*1024*1024){setNotice("The source image is too large to package in a project file.");return;}
+    imageData=await new Promise<string>((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>typeof reader.result==="string"?resolve(reader.result):reject(new Error("Image conversion failed"));reader.onerror=()=>reject(new Error("Image conversion failed"));reader.readAsDataURL(blob);});
+   }
+   const project={format:"creative-studio-design",version:1,savedAt:new Date().toISOString(),size,template,background,layers,image:imageData?{name:imageName,dataUrl:imageData}:null};
+   const blob=new Blob([JSON.stringify(project)],{type:"application/json"});
+   const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="creative-studio-project.cstudio";a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+   setNotice("Project saved as a .cstudio file. Keep it somewhere safe to reopen later.");
+  }catch{setNotice("Could not save this project. Try removing the image and saving again.");}
+ }
+ async function loadProject(file?:File){
+  if(!file)return;
+  if(file.size>28*1024*1024){setNotice("Project files must be 28 MB or smaller.");return;}
+  try{
+   const parsed:unknown=JSON.parse(await file.text());
+   if(!parsed||typeof parsed!=="object")throw new Error("Invalid project");
+   const p=parsed as Record<string,unknown>;
+   if(p.format!=="creative-studio-design"||p.version!==1)throw new Error("Unsupported project version");
+   if(!(p.size==="square"||p.size==="story"||p.size==="landscape"))throw new Error("Invalid canvas size");
+   if(!(p.template==="editorial"||p.template==="story"||p.template==="thumbnail"))throw new Error("Invalid template");
+   if(typeof p.background!=="string"||!/^#[0-9a-fA-F]{6}$/.test(p.background))throw new Error("Invalid background");
+   if(!Array.isArray(p.layers)||p.layers.length<1||p.layers.length>100)throw new Error("Invalid layers");
+   const ids=new Set<number>();
+   const restored:Layer[]=p.layers.map((raw)=>{if(!raw||typeof raw!=="object")throw new Error("Invalid layer");const l=raw as Record<string,unknown>;
+    if(!Number.isSafeInteger(l.id)||Number(l.id)<1||ids.has(Number(l.id)))throw new Error("Invalid layer ID");ids.add(Number(l.id));
+    if(!(l.kind==="text"||l.kind==="shape")||typeof l.name!=="string"||l.name.length>100||typeof l.text!=="string"||l.text.length>5000)throw new Error("Invalid layer content");
+    for(const k of ["x","y","width","height","fontSize"]){if(typeof l[k]!=="number"||!Number.isFinite(l[k])||Number(l[k])<0||Number(l[k])>10000)throw new Error("Invalid layer dimensions");}
+    if(typeof l.color!=="string"||!/^#[0-9a-fA-F]{6}$/.test(l.color)||typeof l.visible!=="boolean")throw new Error("Invalid layer style");
+    return {id:Number(l.id),name:l.name,kind:l.kind,text:l.text,x:Number(l.x),y:Number(l.y),width:Number(l.width),height:Number(l.height),color:l.color,fontSize:Number(l.fontSize),visible:l.visible};
+   });
+   let restoredImage:HTMLImageElement|null=null;let restoredImageName="";
+   if(p.image!==null&&p.image!==undefined){
+    if(typeof p.image!=="object")throw new Error("Invalid image");const im=p.image as Record<string,unknown>;
+    if(typeof im.name!=="string"||im.name.length>255||typeof im.dataUrl!=="string"||im.dataUrl.length>27*1024*1024||!/^data:image\/(png|jpeg|webp|gif);base64,/.test(im.dataUrl))throw new Error("Invalid embedded image");
+    restoredImage=await new Promise<HTMLImageElement>((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error("Image could not be decoded"));img.src=im.dataUrl as string;});
+    restoredImageName=im.name;
+   }
+   if(imageUrlRef.current)URL.revokeObjectURL(imageUrlRef.current);imageUrlRef.current="";
+   imageRef.current=restoredImage;setImageName(restoredImageName);
+   setSize(p.size);setTemplate(p.template);setBackground(p.background);setLayers(restored);setSelected(restored[0].id);nextId.current=Math.max(...restored.map(layer=>layer.id))+1;
+   setNotice("Project opened successfully. Your original project file remains unchanged.");
+  }catch{setNotice("Could not open this project. Check that it is a valid Creative Studio .cstudio file.");}
+  finally{if(projectInputRef.current)projectInputRef.current.value="";}
+ }
  function exportPng(){const output=document.createElement("canvas");output.width=dims.width;output.height=dims.height;const ctx=output.getContext("2d");if(!ctx){setNotice("Could not prepare the PNG export.");return;}ctx.fillStyle=background;ctx.fillRect(0,0,dims.width,dims.height);if(imageRef.current){const img=imageRef.current;const scale=Math.min(dims.width*.46/img.width,dims.height*.36/img.height);const w=img.width*scale,h=img.height*scale;ctx.drawImage(img,dims.width-w-dims.width*.07,dims.height*.19,w,h);} [...layers].reverse().forEach(layer=>{if(!layer.visible)return;if(layer.kind==="shape"){ctx.fillStyle=layer.color;ctx.fillRect(layer.x,layer.y,layer.width,layer.height);}else{ctx.fillStyle=layer.color;ctx.textBaseline="top";ctx.font=`700 ${layer.fontSize}px Arial, sans-serif`;layer.text.split("\n").forEach((line,index)=>ctx.fillText(line,layer.x,layer.y+index*layer.fontSize*1.16,layer.width));}});output.toBlob(blob=>{if(!blob){setNotice("Could not export this design.");return;}const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=`creative-studio-${size}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);setNotice("PNG exported without editor selection outlines.");},"image/png");}
  return <main className="workspace">
   <header className="workspace-header"><Link href="/" className="back-link"><ArrowLeft size={16}/> Studio</Link><b>CREATIVE <span>STUDIO</span></b><span className="workspace-title">GRAPHIC DESIGN</span></header>
@@ -95,6 +144,7 @@ export default function DesignStudio(){
      <label className="quality-select">START WITH A TEMPLATE<select value={template} onChange={e=>applyTemplate(e.target.value as TemplateKey)}>{Object.entries(templates).map(([key,value])=><option key={key} value={key}>{value.label}</option>)}</select></label>
      <label className="quality-select">CANVAS SIZE<select value={size} onChange={e=>setSize(e.target.value as SizeKey)}>{Object.entries(sizes).map(([key,value])=><option key={key} value={key}>{value.label}</option>)}</select></label>
      <label className="quality-select">BACKGROUND<input type="color" value={background} onChange={e=>setBackground(e.target.value)}/></label>
+     <div className="design-add-row"><button className="light-action" onClick={saveProject}><Save size={14}/> Save project</button><button className="light-action" onClick={()=>projectInputRef.current?.click()}><FolderOpen size={14}/> Open project</button><input ref={projectInputRef} type="file" accept=".cstudio,application/json" hidden onChange={e=>loadProject(e.target.files?.[0])}/></div>
      <div className="design-add-row"><button className="light-action" onClick={addText}><Type size={14}/> Add text</button><button className="light-action" onClick={addShape}><Plus size={14}/> Add shape</button></div>
      <label className="small-upload"><ImagePlus size={15}/> Add image<input type="file" accept="image/*" onChange={e=>addImage(e.target.files?.[0])}/></label>
      {imageName&&<button className="light-action" onClick={clearImage}><Trash2 size={14}/> Remove image</button>}
@@ -115,7 +165,7 @@ export default function DesignStudio(){
     <div className="design-canvas-wrap"><div className="design-canvas-inner"><canvas ref={canvasRef} aria-label="Design preview. Select and drag a layer to move it." onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}/></div><p>{dims.width} × {dims.height} px · Drag layers to reposition · PNG export</p></div>
    </div>
    <p role="status" className="status-message">{notice}</p>
-   <aside className="privacy-note"><Square size={17}/><div><b>Local design workspace</b><p>Movable text and rectangle layers, layer ordering, visibility, colour controls, image placement and PNG export are available. Three starter templates and layer alignment controls are available. Resizing handles, multi-page documents and project saving are still to come.</p></div></aside>
+   <aside className="privacy-note"><Square size={17}/><div><b>Local design workspace</b><p>Movable text and rectangle layers, layer ordering, visibility, colour controls, image placement and PNG export are available. Save and reopen a versioned .cstudio project file locally, including its embedded image. Three starter templates and layer alignment controls are available. Resizing handles, multi-page documents and SVG/PDF export are still to come.</p></div></aside>
   </section>
   <footer className="workspace-foot">LOCAL-FIRST WORKSPACE · YOUR MEDIA STAYS IN THIS BROWSER</footer>
  </main>;
