@@ -23,7 +23,7 @@
 
 ## Performance and safety
 
-- Photo imports are limited to 40 megapixels; the editing preview canvas is capped at about 3 megapixels and a 2048-pixel longest edge to reduce memory pressure. Export currently resamples that preview canvas at 1×/2×/4×; it does not re-render from the original source, so larger output dimensions do not restore lost detail.
+- Photo imports are limited to 40 megapixels; the live editing preview canvas is capped at about 3 megapixels and a 2048-pixel longest edge to reduce memory pressure. Photo exports now re-render the current crop, transforms, adjustments, filters, drawing strokes and text from the original decoded image at the selected 1×/2×/4× output scale, capped at 40 megapixels and 12,000 pixels per side. Upscaling increases pixel dimensions but does not invent AI detail. Validate memory use and output fidelity on real browsers and large images.
 - Video source files are limited to 150 MB. FFmpeg WebAssembly encoding can be CPU- and memory-intensive; 720p is the recommended profile for older devices.
 - Audio imports are limited to 100 MB.
 - Local media processing does not imply that a project is cloud-backed. Cloud upload is an explicit action.
