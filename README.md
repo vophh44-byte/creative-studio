@@ -1,50 +1,65 @@
 # Creative Studio
 
-Premium, browser-first creative workspace for photo, video, audio and voice.
+A lightweight, browser-first creative workspace with separate Photo, Video, Audio and Voice studios.
 
-## Implemented workspaces
-- **Photo Studio:** choose a local image, adjust brightness/contrast/saturation, rotate, reset, save and reopen projects in this browser, and export full-resolution lossless PNG or 94%-quality JPG. Images above 40 megapixels are rejected with a clear message to protect browser memory.
-- **Video Studio:** local preview, in/out range selection and browser-side MP4 re-encoding/export using FFmpeg WebAssembly. Choose fast 720p, Full HD 1080p or original dimensions; the 720p profile is the recommended balance for older devices.
-- **Audio Studio:** local audio preview, volume, in/out trimming and WAV export.
-- **Voice Studio:** microphone recording with pause/resume, playback and WebM download.
-- Responsive charcoal, champagne-gold and warm-white dashboard design.
+## Studios
 
-## Public website deployment
+- **Photo Studio:** image adjustments, filters, crop presets, drawing, text overlays, undo/redo, full-resolution PNG/JPG export, and local project saving in IndexedDB. Images above 40 megapixels are rejected to reduce browser-memory crashes.
+- **Video Studio:** local preview, in/out trimming and MP4 export with FFmpeg WebAssembly. Choose 720p, 1080p or original dimensions. Encoding runs on the device and can be demanding; 720p is recommended for older laptops.
+- **Audio Studio:** local preview, volume control, range trimming, WAV export and local project saving.
+- **Voice Studio:** microphone recording, pause/resume, playback and WebM download.
 
-The repository includes a GitHub Actions workflow that builds a static site and deploys it to GitHub Pages on pushes to `main`.
+## Cloud account and backup
 
-- Expected website address: https://vophh44-byte.github.io/creative-studio/
-- In the repository, open **Settings → Pages** and set **Build and deployment → Source** to **GitHub Actions** if it is not already selected. The deployment workflow then publishes updates automatically.
-- This is a static, browser-only deployment. Sign-in, cloud accounts and cloud project sync are not enabled.
+Creative Studio uses the dedicated Supabase project configured in `src/lib/supabase.ts`. The browser uses a Supabase **publishable** key; never put a service-role key in frontend code.
+
+- Email/password account registration and sign-in are available at **Cloud account**.
+- Supabase stores private project records in `creative_projects` and private media in the `creative-media` bucket.
+- Row Level Security and storage policies restrict records and files to their owning signed-in user.
+- The **Photo Studio** currently has a **Back up to Supabase cloud** action. Other studios remain local-first and are not yet connected to cloud backup.
+- Photo projects continue to save locally in the current browser. Cloud backup is an additional copy, not a replacement.
+- Cloud project browsing/restoration and cross-device restore are still being developed. Do not assume a successful upload until the app displays its confirmation.
 
 ## Run locally
-Requires Node.js 20.9+.
+
+Requires Node.js 20.9 or newer.
+
 ```bash
 npm install
 npm run dev
 ```
+
 Open http://localhost:3000.
 
-## Video export notes
-The first export downloads the single-thread FFmpeg WebAssembly engine (roughly 30 MB) from jsDelivr. Encoding runs on the user's device; the selected video is not uploaded to the app. Re-encoding can be slow and memory-intensive, especially on older laptops. The current source-file limit is 150 MB. Browser codec support and available memory vary.
+## Checks
 
-## Quality checks
 ```bash
 npm run lint
 npm run build
 ```
 
-## Privacy status
-Media selection, preview, editing and photo-project saving run in the browser. Photo projects are stored in IndexedDB on the current device/browser only; they are not synced to an account and may be removed if browser data is cleared. Sign-in, database storage and cloud media uploads are not configured. Account-based private projects must not be enabled until a separate Supabase project and per-user Row Level Security policies are configured. Never put a service-role key in frontend code.
+GitHub Actions runs both checks on pushes and pull requests to `main`.
 
-## Image and performance safeguards
-- The dashboard artwork is CSS-generated, so it does not depend on remote image URLs that can break or disappear.
-- Unsupported or damaged image files show an actionable error instead of silently replacing the current preview.
-- Photo export preserves source pixel dimensions; browser memory remains the limiting factor for very large images.
-- Video export uses a single-thread WebAssembly encoder and an ultrafast preset. It remains CPU- and memory-intensive; 720p is the lighter option. The app does not claim GPU acceleration.
+## Deployment
+
+The static site is deployed to GitHub Pages:
+
+https://vophh44-byte.github.io/creative-studio/
+
+The deployment workflow builds with `GITHUB_PAGES=true` and publishes the `out` directory. The site is static; authentication and database operations run directly from the browser through Supabase.
+
+## Privacy and performance
+
+- Photo, video, audio and voice editing run in the browser. Media is not sent to an app server during normal local editing.
+- Cloud backup uploads only when the user explicitly chooses the Photo Studio cloud-backup action.
+- Photo projects and audio projects saved locally are stored in browser IndexedDB on that device. Clearing browser data may remove those local copies.
+- Video export downloads the single-thread FFmpeg WebAssembly engine from jsDelivr on first use (about 30 MB). The selected video is processed locally, but encoding uses CPU, memory and battery.
+- Large media files may exceed available browser memory or the configured Supabase storage upload limit.
 
 ## Known limitations
-- Video export currently re-encodes to MP4 (H.264/AAC); advanced timeline editing, filters, transitions and captions are not implemented.
-- Audio denoising, EQ and multitrack editing are not included yet.
-- User accounts, cross-device project sync and cloud storage are not configured. Only photo projects can currently be saved locally.
-- Real-browser export tests and a security audit are still required before deployment.
+
+- Video Studio is a trim-and-export workflow, not a full multi-track timeline editor.
+- Advanced audio effects such as EQ, compression, denoising and transcription are not implemented.
+- Voice recordings are downloadable locally; cloud backup is not implemented.
+- Cloud project library browsing and restore are not implemented yet.
+- Real-browser QA across different devices and a full security review remain necessary.
