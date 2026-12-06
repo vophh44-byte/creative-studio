@@ -7,7 +7,9 @@ const studios = [
   { title: "Photo Editor", description: "Crop, retouch, add text, apply filters and export HD images.", href: "/photo-editor", icon: ImageIcon, tag: "IMAGE STUDIO" },
   { title: "Video Editor", description: "Trim clips, adjust playback and prepare your videos for export.", href: "/video-editor", icon: Clapperboard, tag: "VIDEO STUDIO" },
   { title: "Audio Studio", description: "Work with audio, preview tracks, trim selections and export sound.", href: "/audio-studio", icon: Music2, tag: "AUDIO STUDIO" },
-  { title: "Voice Studio", description: "Record your voice, listen back and save your recordings.", href: "/voice-studio", icon: Mic2, tag: "RECORDING STUDIO" },\n  { title: "Graphic Design", description: "Create posters, thumbnails and social graphics with text, images and colour.", href: "/design-studio", icon: Palette, tag: "DESIGN STUDIO" },\n  { title: "PDF Studio", description: "Open, preview, download and print PDF documents privately in your browser.", href: "/pdf-studio", icon: FileText, tag: "DOCUMENT STUDIO" }
+  { title: "Voice Studio", description: "Record your voice, listen back and save your recordings.", href: "/voice-studio", icon: Mic2, tag: "RECORDING STUDIO" },
+  { title: "Graphic Design", description: "Create posters, thumbnails and social graphics with text, images and colour.", href: "/design-studio", icon: Palette, tag: "DESIGN STUDIO" },
+  { title: "PDF Studio", description: "Open, preview, download and print PDF documents privately in your browser.", href: "/pdf-studio", icon: FileText, tag: "DOCUMENT STUDIO" }
 ];
 
 export default function Home() {
