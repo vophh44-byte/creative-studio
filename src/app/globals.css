@@ -482,3 +482,82 @@ body:has(.workspace .photo-pro-layout){position:fixed;inset:0}
 .workspace:has(.photo-pro-layout) .photo-pro-main,.workspace:has(.photo-pro-layout) .photo-pro-panel{min-height:0!important;max-height:100%!important;overflow:hidden!important}
 .workspace:has(.photo-pro-layout) .photo-pro-stage{min-height:0!important;max-height:100%!important;overflow:auto!important;overscroll-behavior:contain}
 .workspace:has(.photo-pro-layout) .photo-pro-panel .photo-pro-section{min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain}
+
+/* Mobile photo editor: fixed two-row app shell, no document/page scrolling */
+@media(max-width:600px){
+ html:has(main.workspace .photo-pro-layout),body:has(main.workspace .photo-pro-layout){
+  width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;
+  margin:0!important;padding:0!important;overflow:hidden!important;overscroll-behavior:none!important;
+ }
+ body:has(main.workspace .photo-pro-layout){position:fixed!important;top:0!important;right:0!important;bottom:0!important;left:0!important}
+ main.workspace:has(.photo-pro-layout){
+  position:fixed!important;inset:0!important;display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;grid-template-rows:44px minmax(0,1fr)!important;
+  width:100%!important;height:100vh!important;height:100dvh!important;min-height:0!important;max-height:100%!important;
+  margin:0!important;padding:0!important;overflow:hidden!important;transform:none!important;
+ }
+ main.workspace:has(.photo-pro-layout)>.workspace-header{
+  grid-row:1!important;position:relative!important;inset:auto!important;width:100%!important;
+  height:44px!important;min-height:44px!important;max-height:44px!important;overflow:hidden!important;
+ }
+ main.workspace:has(.photo-pro-layout)>.workspace-content{
+  grid-row:2!important;display:flex!important;flex-direction:column!important;
+  width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;
+  flex:initial!important;margin:0!important;padding:5px 6px!important;overflow:hidden!important;
+ }
+ main.workspace:has(.photo-pro-layout) .workspace-heading{display:none!important}
+ main.workspace:has(.photo-pro-layout) .photo-pro-layout{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:minmax(0,1.08fr) minmax(0,.92fr)!important;
+  flex:1 1 0!important;width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;
+  margin:0!important;padding:0!important;gap:5px!important;overflow:hidden!important;
+ }
+ main.workspace:has(.photo-pro-layout) .photo-pro-main{
+  grid-row:1!important;display:flex!important;flex-direction:column!important;
+  width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;
+  margin:0!important;padding:0!important;gap:4px!important;overflow:hidden!important;
+ }
+ main.workspace:has(.photo-pro-layout) .photo-pro-toolbar{
+  flex:0 0 34px!important;height:34px!important;min-height:34px!important;max-height:34px!important;
+  width:100%!important;display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;
+  padding:2px!important;gap:3px!important;
+ }
+ main.workspace:has(.photo-pro-layout) .photo-pro-stage{
+  flex:1 1 0!important;width:100%!important;height:0!important;min-height:0!important;max-height:none!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  padding:4px!important;overflow:auto!important;overscroll-behavior:contain!important;
+ }
+ main.workspace:has(.photo-pro-layout) .crop-interaction-frame{flex:0 0 auto!important;max-width:none!important;max-height:none!important}
+ main.workspace:has(.photo-pro-layout) .photo-pro-canvas{
+  display:block!important;width:auto!important;height:auto!important;max-width:calc(100vw - 24px)!important;
+  max-height:100%!important;object-fit:contain!important;
+ }
+ main.workspace:has(.photo-pro-layout) .photo-pro-bottom{
+  flex:0 0 22px!important;height:22px!important;min-height:22px!important;max-height:22px!important;
+  padding:3px 5px!important;overflow:hidden!important;white-space:nowrap!important;font-size:9px!important;
+ }
+ main.workspace:has(.photo-pro-layout) .local-projects,
+ main.workspace:has(.photo-pro-layout) .privacy-note,
+ main.workspace:has(.photo-pro-layout) .workspace-foot{display:none!important}
+ main.workspace:has(.photo-pro-layout) .photo-pro-panel{
+  grid-row:2!important;display:flex!important;flex-direction:column!important;
+  width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;
+  margin:0!important;padding:0!important;gap:4px!important;overflow:hidden!important;
+ }
+ main.workspace:has(.photo-pro-layout) .editor-category-nav{
+  flex:0 0 42px!important;height:42px!important;min-height:42px!important;max-height:42px!important;
+  display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:3px!important;padding:3px!important;
+  margin:0!important;overflow:hidden!important;
+ }
+ main.workspace:has(.photo-pro-layout) .editor-category-nav button{
+  display:flex!important;min-width:0!important;min-height:0!important;height:36px!important;max-height:36px!important;
+  padding:2px!important;gap:1px!important;align-items:center!important;justify-content:center!important;
+ }
+ main.workspace:has(.photo-pro-layout) .photo-pro-panel .photo-pro-section{
+  display:none!important;flex:1 1 0!important;width:100%!important;height:0!important;min-height:0!important;max-height:none!important;
+  margin:0!important;padding:7px!important;overflow-x:hidden!important;overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+ }
+ main.workspace:has(.photo-pro-layout) .photo-pro-panel .photo-pro-section.mobile-active{display:block!important}
+ main.workspace:has(.photo-pro-layout) .preview-zoom-controls{margin-left:auto!important;flex:0 0 auto!important}
+}
