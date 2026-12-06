@@ -9,6 +9,14 @@ Premium, browser-first creative workspace for photo, video, audio and voice.
 - **Voice Studio:** microphone recording with pause/resume, playback and WebM download.
 - Responsive charcoal, champagne-gold and warm-white dashboard design.
 
+## Public website deployment
+
+The repository includes a GitHub Actions workflow that builds a static site and deploys it to GitHub Pages on pushes to `main`.
+
+- Expected website address: https://vophh44-byte.github.io/creative-studio/
+- In the repository, open **Settings → Pages** and set **Build and deployment → Source** to **GitHub Actions** if it is not already selected. The deployment workflow then publishes updates automatically.
+- This is a static, browser-only deployment. Sign-in, cloud accounts and cloud project sync are not enabled.
+
 ## Run locally
 Requires Node.js 20.9+.
 ```bash
