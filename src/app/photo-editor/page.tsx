@@ -37,6 +37,8 @@ export default function PhotoEditor(){
  useEffect(()=>()=>{if(objectUrl.current)URL.revokeObjectURL(objectUrl.current);},[]);
  useEffect(()=>{
   const canvas=canvasRef.current,img=imageRef.current;if(!canvas||!img)return;
+  try {
+  if(!img.complete||!img.naturalWidth||!img.naturalHeight)return;
   const sideways=Math.abs(settings.rotation%180)===90,baseW=sideways?img.naturalHeight:img.naturalWidth,baseH=sideways?img.naturalWidth:img.naturalHeight;
   let w=baseW,h=baseH;const target=ratioValue(settings.crop);if(target){if(w/h>target)w=h*target;else h=w/target;}
   w=Math.max(1,Math.round(w));h=Math.max(1,Math.round(h));
@@ -46,7 +48,7 @@ export default function PhotoEditor(){
   const renderW=Math.max(1,Math.round(w*previewScale)),renderH=Math.max(1,Math.round(h*previewScale));
   canvas.width=renderW;canvas.height=renderH;
   const scaleX=renderW/w,scaleY=renderH/h;
-  const ctx=canvas.getContext("2d",{alpha:false});if(!ctx)return;ctx.clearRect(0,0,renderW,renderH);
+  let ctx=canvas.getContext("2d",{alpha:false});if(!ctx)ctx=canvas.getContext("2d");if(!ctx)throw new Error("Canvas is unavailable in this browser.");ctx.clearRect(0,0,renderW,renderH);
   const zoom=Math.max(100,settings.zoom)/100;
   const coverScale=Math.max(w/img.naturalWidth,h/img.naturalHeight);
   ctx.save();ctx.translate(renderW/2+(settings.cropX*renderW/200),renderH/2+(settings.cropY*renderH/200));ctx.scale(settings.flipH?-1:1,settings.flipV?-1:1);ctx.rotate(settings.rotation*Math.PI/180);
@@ -65,6 +67,11 @@ export default function PhotoEditor(){
   if(settings.vignette>0){const g=ctx.createRadialGradient(renderW/2,renderH/2,Math.min(renderW,renderH)*.18,renderW/2,renderH/2,Math.max(renderW,renderH)*.72);g.addColorStop(0,"#00000000");g.addColorStop(1,"rgba(0,0,0,"+(settings.vignette/100*.78)+")");ctx.fillStyle=g;ctx.fillRect(0,0,renderW,renderH);}
   strokes.forEach(stroke=>{if(!stroke.points.length)return;ctx.save();ctx.strokeStyle=stroke.color;ctx.lineWidth=stroke.width;ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();ctx.moveTo(stroke.points[0].x*renderW,stroke.points[0].y*renderH);stroke.points.slice(1).forEach(p=>ctx.lineTo(p.x*renderW,p.y*renderH));ctx.stroke();ctx.restore();});
   if(settings.text){ctx.save();ctx.fillStyle=settings.textColor;ctx.textAlign="center";ctx.textBaseline=settings.textPosition==="top"?"top":settings.textPosition==="center"?"middle":"bottom";ctx.font=settings.fontStyle+" "+settings.fontWeight+" "+Math.max(1,settings.textSize*previewScale)+"px "+JSON.stringify(settings.fontFamily);ctx.shadowColor="#00000099";ctx.shadowBlur=5;const y=settings.textPosition==="top"?renderH*.07:settings.textPosition==="center"?renderH/2:renderH*.93;ctx.fillText(settings.text.slice(0,120),renderW/2,y,renderW*.9);ctx.restore();}
+  } catch(error) {
+   console.error("Photo preview rendering failed:",error);
+   setMessage("This image could not be previewed safely. Try a smaller JPG or PNG image.");
+   const ctx=canvas.getContext("2d");if(ctx)ctx.clearRect(0,0,canvas.width,canvas.height);
+  }
  },[src,settings,strokes]);
  function canvasPoint(e:PointerEvent<HTMLCanvasElement>):Point{const r=e.currentTarget.getBoundingClientRect();return{x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))};}
  function cropPointerDown(e:PointerEvent<HTMLDivElement>){if(!src||activeCategory!=="crop")return;e.preventDefault();const rect=e.currentTarget.getBoundingClientRect();const target=e.target as HTMLElement;const handle=target.closest("[data-crop-handle]")?.getAttribute("data-crop-handle")||"move";remember();cropGesture.current={pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,cropX:settings.cropX,cropY:settings.cropY,zoom:settings.zoom,handle,rect};e.currentTarget.setPointerCapture(e.pointerId);}
