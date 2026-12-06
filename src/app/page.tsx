@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { AudioLines, Bell, Captions, Clapperboard, Crop, Download, Eraser, Folder, Gauge, Home, Image as ImageIcon, Layers, Menu, Music2, Play, Plus, RotateCw, SlidersHorizontal, Sparkles, Sun, Type, User, WandSparkles, Scissors, Palette, Maximize2 } from "lucide-react";
+import { Bell, Captions, Clapperboard, Crop, Download, Eraser, Folder, Gauge, Home, Image as ImageIcon, Layers, Menu, Music2, Play, Plus, RotateCw, SlidersHorizontal, Sun, Type, User, WandSparkles, Scissors, Palette, Maximize2 } from "lucide-react";
 
 type Mode = "photo" | "video";
 const photoTools = [
