@@ -47,9 +47,12 @@ export default function PhotoEditor(){
   // can allocate hundreds of MB and cause the browser tab to be killed.
   const previewScale=Math.min(1,Math.sqrt(3000000/(w*h)),2048/Math.max(w,h));
   const renderW=Math.max(1,Math.round(w*previewScale)),renderH=Math.max(1,Math.round(h*previewScale));
-  canvas.width=renderW;canvas.height=renderH;
+  // Render into a temporary canvas first. Resizing the visible canvas clears it;
+  // keeping the last good frame visible prevents a failed redraw from making the photo disappear.
+  const renderCanvas=document.createElement("canvas");
+  renderCanvas.width=renderW;renderCanvas.height=renderH;
   const scaleX=renderW/w,scaleY=renderH/h;
-  let ctx=canvas.getContext("2d",{alpha:false});if(!ctx)ctx=canvas.getContext("2d");if(!ctx)throw new Error("Canvas is unavailable in this browser.");ctx.clearRect(0,0,renderW,renderH);
+  let ctx=renderCanvas.getContext("2d",{alpha:false});if(!ctx)ctx=renderCanvas.getContext("2d");if(!ctx)throw new Error("Canvas is unavailable in this browser.");ctx.clearRect(0,0,renderW,renderH);
   const zoom=Math.max(100,settings.zoom)/100;
   const coverScale=Math.max(w/img.naturalWidth,h/img.naturalHeight);
   ctx.save();ctx.translate(renderW/2+(settings.cropX*renderW/200),renderH/2+(settings.cropY*renderH/200));ctx.scale(settings.flipH?-1:1,settings.flipV?-1:1);ctx.rotate(settings.rotation*Math.PI/180);
@@ -68,10 +71,15 @@ export default function PhotoEditor(){
   if(settings.vignette>0){const g=ctx.createRadialGradient(renderW/2,renderH/2,Math.min(renderW,renderH)*.18,renderW/2,renderH/2,Math.max(renderW,renderH)*.72);g.addColorStop(0,"#00000000");g.addColorStop(1,"rgba(0,0,0,"+(settings.vignette/100*.78)+")");ctx.fillStyle=g;ctx.fillRect(0,0,renderW,renderH);}
   strokes.forEach(stroke=>{if(!stroke.points.length)return;ctx.save();ctx.strokeStyle=stroke.color;ctx.lineWidth=stroke.width;ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();ctx.moveTo(stroke.points[0].x*renderW,stroke.points[0].y*renderH);stroke.points.slice(1).forEach(p=>ctx.lineTo(p.x*renderW,p.y*renderH));ctx.stroke();ctx.restore();});
   if(settings.text){ctx.save();ctx.fillStyle=settings.textColor;ctx.textAlign="center";ctx.textBaseline=settings.textPosition==="top"?"top":settings.textPosition==="center"?"middle":"bottom";ctx.font=settings.fontStyle+" "+settings.fontWeight+" "+Math.max(1,settings.textSize*previewScale)+"px "+JSON.stringify(settings.fontFamily);ctx.shadowColor="#00000099";ctx.shadowBlur=5;const y=settings.textPosition==="top"?renderH*.07:settings.textPosition==="center"?renderH/2:renderH*.93;ctx.fillText(settings.text.slice(0,120),renderW/2,y,renderW*.9);ctx.restore();}
+  // Commit the completed frame only after every effect has rendered successfully.
+  canvas.width=renderW;canvas.height=renderH;
+  const displayCtx=canvas.getContext("2d");
+  if(!displayCtx)throw new Error("Photo preview display is unavailable.");
+  displayCtx.drawImage(renderCanvas,0,0);
+  renderCanvas.width=1;renderCanvas.height=1;
   } catch(error) {
    console.error("Photo preview rendering failed:",error);
-   setMessage("This image could not be previewed safely. Try a smaller JPG or PNG image.");
-   const ctx=canvas.getContext("2d");if(ctx)ctx.clearRect(0,0,canvas.width,canvas.height);
+   setMessage("A preview adjustment failed. Your last visible photo is being kept; try undo or reset the last change.");
   }
  },[src,settings,strokes]);
  function canvasPoint(e:PointerEvent<HTMLCanvasElement>):Point{const r=e.currentTarget.getBoundingClientRect();return{x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))};}
