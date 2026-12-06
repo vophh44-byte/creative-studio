@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { ArrowLeft, Upload, Download, RotateCcw, RotateCw, Save, FolderOpen, Trash2, FlipHorizontal, FlipVertical, Undo2, Redo2, Type, Pencil, Crop, Sparkles } from "lucide-react";
 
 type Point={x:number;y:number};
@@ -47,7 +47,7 @@ export default function PhotoEditor(){
   if(settings.filter==="cool")filter+=" hue-rotate(12deg) saturate(1.08)";
   if(settings.filter==="warm")filter+=" sepia(.22) saturate(1.15)";
   ctx.filter=filter;
-  const drawW=baseW*zoom,drawH=baseH*zoom;
+  const drawW=img.naturalWidth*zoom,drawH=img.naturalHeight*zoom;
   ctx.drawImage(img,-drawW/2,-drawH/2);
   ctx.restore();
   if(settings.warmth!==0){ctx.save();ctx.globalAlpha=Math.abs(settings.warmth)/250;ctx.globalCompositeOperation="soft-light";ctx.fillStyle=settings.warmth>0?"#ff9d42":"#579ee8";ctx.fillRect(0,0,w,h);ctx.restore();}
@@ -55,9 +55,9 @@ export default function PhotoEditor(){
   strokes.forEach(stroke=>{if(!stroke.points.length)return;ctx.save();ctx.strokeStyle=stroke.color;ctx.lineWidth=stroke.width;ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();ctx.moveTo(stroke.points[0].x*w,stroke.points[0].y*h);stroke.points.slice(1).forEach(p=>ctx.lineTo(p.x*w,p.y*h));ctx.stroke();ctx.restore();});
   if(settings.text){ctx.save();ctx.fillStyle=settings.textColor;ctx.textAlign="center";ctx.textBaseline=settings.textPosition==="top"?"top":settings.textPosition==="center"?"middle":"bottom";ctx.font="bold "+settings.textSize+"px Arial";ctx.shadowColor="#00000099";ctx.shadowBlur=5;const y=settings.textPosition==="top"?h*.07:settings.textPosition==="center"?h/2:h*.93;ctx.fillText(settings.text.slice(0,120),w/2,y,w*.9);ctx.restore();}
  },[src,settings,strokes]);
- function canvasPoint(e:React.PointerEvent<HTMLCanvasElement>):Point{const r=e.currentTarget.getBoundingClientRect();return{x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))};}
- function pointerDown(e:React.PointerEvent<HTMLCanvasElement>){if(!src||tool!=="draw")return;remember();drawingRef.current=true;e.currentTarget.setPointerCapture(e.pointerId);activeStroke.current={points:[canvasPoint(e)],color:brushColor,width:brushSize};}
- function pointerMove(e:React.PointerEvent<HTMLCanvasElement>){if(!drawingRef.current||!activeStroke.current)return;activeStroke.current.points.push(canvasPoint(e));const c=canvasRef.current,ctx=c?.getContext("2d");if(!c||!ctx)return;const p=activeStroke.current.points,n=p.length;if(n<2)return;ctx.save();ctx.strokeStyle=brushColor;ctx.lineWidth=brushSize;ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();ctx.moveTo(p[n-2].x*c.width,p[n-2].y*c.height);ctx.lineTo(p[n-1].x*c.width,p[n-1].y*c.height);ctx.stroke();ctx.restore();}
+ function canvasPoint(e:PointerEvent<HTMLCanvasElement>):Point{const r=e.currentTarget.getBoundingClientRect();return{x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))};}
+ function pointerDown(e:PointerEvent<HTMLCanvasElement>){if(!src||tool!=="draw")return;remember();drawingRef.current=true;e.currentTarget.setPointerCapture(e.pointerId);activeStroke.current={points:[canvasPoint(e)],color:brushColor,width:brushSize};}
+ function pointerMove(e:PointerEvent<HTMLCanvasElement>){if(!drawingRef.current||!activeStroke.current)return;activeStroke.current.points.push(canvasPoint(e));const c=canvasRef.current,ctx=c?.getContext("2d");if(!c||!ctx)return;const p=activeStroke.current.points,n=p.length;if(n<2)return;ctx.save();ctx.strokeStyle=brushColor;ctx.lineWidth=brushSize;ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();ctx.moveTo(p[n-2].x*c.width,p[n-2].y*c.height);ctx.lineTo(p[n-1].x*c.width,p[n-1].y*c.height);ctx.stroke();ctx.restore();}
  function pointerUp(){if(!drawingRef.current||!activeStroke.current)return;drawingRef.current=false;setStrokes(s=>[...s,activeStroke.current!]);activeStroke.current=null;}
  async function save(){if(!blob)return;try{const p:SavedPhotoProject={id:projectId||"photo-"+Date.now()+"-"+Math.random().toString(36).slice(2,8),name:fileName,blob,brightness:settings.brightness,contrast:settings.contrast,saturation:settings.saturation,rotation:settings.rotation,updatedAt:Date.now(),settings,strokes};await putProject(p);setProjectId(p.id);await refresh();setMessage("Project saved privately in this browser.");}catch{setMessage("Could not save. Your browser may be low on storage.");}}
  function openProject(p:SavedPhotoProject){const f=new File([p.blob],p.name,{type:p.blob.type||"image/png"}),u=URL.createObjectURL(f),img=new Image();img.onload=()=>{if(objectUrl.current)URL.revokeObjectURL(objectUrl.current);objectUrl.current=u;imageRef.current=img;setSrc(u);setBlob(p.blob);setFileName(p.name);setProjectId(p.id);setSettings(p.settings||{...DEFAULT,brightness:p.brightness,contrast:p.contrast,saturation:p.saturation,rotation:p.rotation});setStrokes(p.strokes||[]);undoStack.current=[];redoStack.current=[];setMessage("Project reopened.");};img.onerror=()=>{URL.revokeObjectURL(u);setMessage("Could not open this saved project.");};img.src=u;}
