@@ -49,3 +49,11 @@
 - Page management now also supports deleting selected pages and exporting a reordered copy using a complete page-number sequence. The original input file is never overwritten.
 - Page operations use pdf-lib in the browser. Encrypted, damaged or unusually complex PDFs may not be supported; annotation, compression and signing are not yet implemented.
 - PDF files are limited to 50 MB each and merged input is limited to 100 MB total. Large documents can still consume substantial browser memory.
+
+
+## Graphic Design Studio capabilities
+
+- Graphic Design Studio uses a lightweight Canvas 2D layer editor with text and rectangle layers, drag positioning, visibility, layer ordering, colour and size controls, image placement and PNG export.
+- Three editable starter templates are available: editorial poster (square), social story (vertical) and video thumbnail (landscape). Users can align the selected layer to the left/centre/right or top/middle/bottom of the canvas.
+- PNG export renders multiline text consistently and excludes editor selection outlines. Templates replace the current design and clear the placed image; the original image file is not modified.
+- Object resize handles, rotation, multi-page documents, project save/reopen and SVG/PDF export are not implemented yet. Browser interaction and export fidelity still require real-device testing.
