@@ -114,3 +114,48 @@
 }
 
 @media(max-width:600px){.photo-pro-layout{display:flex;flex-direction:column}.photo-pro-main{display:flex;flex-direction:column}.photo-pro-stage{position:sticky;top:0}.photo-pro-panel{order:3}.photo-pro-section{scroll-margin-top:36vh}.pro-field select{width:62%;max-width:62%}.pro-slider{margin:12px 0}.pro-slider input{height:26px}.pro-button-row{gap:8px}.photo-pro-toolbar{z-index:10;background:#fbfaf6}.photo-pro-stage .upload-panel{min-height:180px}.privacy-note{margin-top:12px}}
+
+
+/* Compact, Canva-inspired photo editor workspace */
+.editor-category-nav{display:none}
+@media(max-width:600px){
+  html,body{height:100%;overflow:hidden}
+  .workspace{height:100dvh;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+  .workspace-header{height:54px;min-height:54px;flex:0 0 54px;padding:0 12px}
+  .workspace-content{height:calc(100dvh - 54px);min-height:0;flex:1;padding:8px 10px 0;overflow:hidden;display:flex;flex-direction:column}
+  .workspace-heading,.workspace-foot{display:none}
+  .photo-pro-layout{display:flex;flex:1;min-height:0;flex-direction:column;gap:0;overflow:hidden}
+  .photo-pro-main{display:flex;flex:0 0 auto;flex-direction:column;min-height:0}
+  .photo-pro-toolbar{order:0;flex:0 0 42px;min-height:42px;position:static;overflow-x:auto;padding:4px 2px;background:transparent;border:0}
+  .photo-pro-toolbar button,.pro-upload{min-height:36px;padding:7px 9px;font-size:10px}
+  .photo-pro-stage{order:1;position:relative;top:auto;flex:0 0 39dvh;height:39dvh;min-height:0;max-height:39dvh;padding:5px;border:1px solid #d1cec4;overflow:hidden}
+  .photo-pro-canvas{max-width:100%;max-height:37dvh;width:auto;height:auto;object-fit:contain}
+  .photo-pro-bottom{order:2;flex:0 0 auto;padding:6px 8px;font-size:9px;white-space:nowrap;overflow:hidden}
+  .photo-pro-bottom span{overflow:hidden;text-overflow:ellipsis}
+  .photo-pro-main>.status-message,.photo-pro-main>.local-projects{display:none}
+  .photo-pro-panel{order:3;display:flex;flex:1 1 auto;flex-direction:column;min-height:0;max-height:none;width:100%;overflow:hidden;border:0;background:transparent}
+  .photo-pro-panel .photo-pro-section{display:none;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0;padding:10px 12px 12px;background:#fbfaf6;border:1px solid #dedbd2;border-bottom:0}
+  .photo-pro-panel .photo-pro-section[data-editor-category="crop"]:has(~ .editor-category-nav [data-nope]){display:block}
+  .photo-pro-panel .photo-pro-section[data-editor-category="crop"]{display:none}
+  .photo-pro-panel .photo-pro-section[data-editor-category="crop"].mobile-active,
+  .photo-pro-panel .photo-pro-section[data-editor-category="adjust"].mobile-active,
+  .photo-pro-panel .photo-pro-section[data-editor-category="filters"].mobile-active,
+  .photo-pro-panel .photo-pro-section[data-editor-category="draw"].mobile-active,
+  .photo-pro-panel .photo-pro-section[data-editor-category="text"].mobile-active,
+  .photo-pro-panel .photo-pro-section[data-editor-category="export"].mobile-active{display:block}
+  .photo-pro-panel .privacy-note{display:none}
+  .editor-category-nav{order:2;position:relative;z-index:20;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;flex:0 0 60px;padding:5px 2px max(5px,env(safe-area-inset-bottom));background:#fbfaf6;border:1px solid #dedbd2;box-shadow:0 -5px 16px #24221b0c}
+  .editor-category-nav button{display:flex;min-width:0;align-items:center;justify-content:center;flex-direction:column;gap:3px;border:0;border-radius:7px;background:transparent;color:#77746c;font-size:9px;touch-action:manipulation}
+  .editor-category-nav button.active{background:#292820;color:#fff}
+  .editor-category-nav button span{font-size:9px}
+  .pro-section-title{position:static;margin-bottom:10px;font-size:15px}
+  .pro-slider{margin:10px 0;font-size:11px}
+  .pro-slider input{height:22px}
+  .pro-field{min-height:34px;margin:7px 0;font-size:11px}
+  .pro-field select{min-height:34px;font-size:11px}
+  .pro-button-row button,.filter-grid button{min-height:38px;font-size:10px}
+  .filter-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+  .pro-textarea{min-height:54px;font-size:14px}
+  .pro-full{min-height:38px;font-size:10px;margin-top:5px}
+  .pro-export-note{font-size:9px}
+}
