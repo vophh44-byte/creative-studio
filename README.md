@@ -4,7 +4,7 @@ A lightweight, browser-first creative workspace with separate Photo, Video, Audi
 
 ## Studios
 
-- **Photo Studio:** image adjustments, filters, crop presets, drawing, text overlays, undo/redo, full-resolution PNG/JPG export, and local project saving in IndexedDB. Images above 40 megapixels are rejected to reduce browser-memory crashes.
+- **Photo Studio:** image adjustments, filters, crop presets, drawing, text overlays, undo/redo, PNG/JPG/WebP export with 1×/2×/4× resampling (exports are based on the capped editing preview, not a fresh full-resolution render from the original source), and local project saving in IndexedDB. Images above 40 megapixels are rejected to reduce browser-memory crashes.
 - **Video Studio:** local preview, in/out trimming and MP4 export with FFmpeg WebAssembly. Choose 720p, 1080p or original dimensions. Encoding runs on the device and can be demanding; 720p is recommended for older laptops.
 - **Audio Studio:** local preview, volume control, range trimming, WAV export and local project saving.
 - **Voice Studio:** microphone recording, pause/resume, playback and WebM download.
