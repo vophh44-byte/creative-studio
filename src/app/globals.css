@@ -754,3 +754,43 @@ main.workspace .photo-pro-stage,
 .photo-pro-stage .photo-pro-canvas{
  background:#fff!important;
 }
+
+
+/* Final Photo Studio empty-state cleanup: no transparency grid or white upload card. */
+html body main.workspace:has(.photo-pro-layout) .photo-pro-main .photo-pro-stage,
+html body .workspace:has(.photo-pro-layout) .photo-pro-main .photo-pro-stage{
+  background:#202635!important;
+  background-image:none!important;
+  background-color:#202635!important;
+  border:0!important;
+  box-shadow:none!important;
+  overflow:hidden!important;
+}
+html body main.workspace:has(.photo-pro-layout) .photo-pro-main .photo-pro-stage::before,
+html body main.workspace:has(.photo-pro-layout) .photo-pro-main .photo-pro-stage::after{
+  content:none!important;
+  display:none!important;
+  background:none!important;
+}
+html body main.workspace:has(.photo-pro-layout) .photo-pro-main .photo-pro-stage .upload-panel{
+  width:min(100%,620px)!important;
+  min-height:260px!important;
+  padding:36px 24px!important;
+  background:#252d3d!important;
+  background-image:none!important;
+  border:1px dashed #596579!important;
+  border-radius:18px!important;
+  box-shadow:none!important;
+  color:#f5f6fa!important;
+}
+html body main.workspace:has(.photo-pro-layout) .photo-pro-main .photo-pro-stage .upload-panel strong{
+  color:#f5f6fa!important;
+}
+html body main.workspace:has(.photo-pro-layout) .photo-pro-main .photo-pro-stage .upload-panel small{
+  color:#b8c0ce!important;
+}
+html body main.workspace:has(.photo-pro-layout) .photo-pro-main .photo-pro-stage .upload-icon{
+  background:#303a4d!important;
+  border-color:#66748a!important;
+  color:#d8c1ff!important;
+}
