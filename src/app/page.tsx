@@ -18,7 +18,7 @@ export default function Home() {
           <span className="launcher-logo"><Clapperboard size={27} /></span>
           <span><strong>CREATIVE<span> STUDIO</span></strong><small>Make something wonderful</small></span>
         </Link>
-        <div className="launcher-status"><ShieldCheck size={16}/> Private, local editing</div>
+        <div className="flex items-center gap-4"><Link href="/account" className="rounded-full border border-violet-400/30 px-4 py-2 text-sm text-violet-200 hover:bg-violet-400/10">Cloud account</Link><div className="launcher-status"><ShieldCheck size={16}/> Private editing</div></div>
       </header>
 
       <section className="launcher-hero">
