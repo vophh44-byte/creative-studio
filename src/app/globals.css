@@ -741,3 +741,16 @@ button,a,input,select,textarea{font:inherit}
   color:#26332a!important;background:#f8faf7!important;border-color:#d7dfd5!important;
  }
 }
+
+
+/* Final safeguard: this editor uses a solid preview mat, never a checkerboard. */
+.photo-pro-stage,
+main.workspace .photo-pro-stage,
+.workspace .photo-pro-stage{
+ background:#e8ece7!important;
+ background-image:none!important;
+ background-color:#e8ece7!important;
+}
+.photo-pro-stage .photo-pro-canvas{
+ background:#fff!important;
+}
