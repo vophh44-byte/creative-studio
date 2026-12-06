@@ -25,7 +25,8 @@ export default function DesignStudio(){
  const imageUrlRef=useRef("");
  const nextId=useRef(5);
  const dragRef=useRef<{id:number;startX:number;startY:number;layerX:number;layerY:number}|null>(null);
- const [size,setSize]=useState<SizeKey>("square");\n const [template,setTemplate]=useState<TemplateKey>("editorial");
+ const [size,setSize]=useState<SizeKey>("square");
+ const [template,setTemplate]=useState<TemplateKey>("editorial");
  const [background,setBackground]=useState("#f3efe7");
  const [layers,setLayers]=useState<Layer[]>(templates.editorial.layers.map(layer=>({...layer})));
  const [selected,setSelected]=useState(2);
